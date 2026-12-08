@@ -15,7 +15,7 @@ Game thủ thành **Fieldrunners** (lưới mở tự do xếp mê cung — mazi
   - **Pháo Hoa** → *Tên Lửa Pháo Hoa* → *Pháo Hoa Dubai* (nổ lan AoE, bắn Bộ + Bay)
   - **Ngân Hà** → *Liên Sao Interstellar* → *Siêu Vũ Trụ+* (giật sét sát thương cao, cấp 3 sét lan)
 - **8 Chủng quân & Boss quà TikTok nổi tiếng:** `Heo Hồng`, `Chó Corgi`, `Gấu Trúc`, `Siêu Xe`, `Đĩa Bay UFO` (bay thẳng xuyên mê cung), `Cá Voi Bay` (bay hạng nặng), `Sư Tử` (Boss Wave 10, 20), `TikTok Universe` (Mega Boss Wave 30).
-- **3 Độ khó & Hệ thống hoàn chỉnh:** `Dễ` / `Thường` / `Khó`, 30 wave thiết kế sẵn + chế độ **Vô tận**, đổi mục tiêu từng trụ (`Gần đích` / `Máu cao` / `Máu thấp`), tự động gọi wave, nhạc nền Synth Live + SFX, lưu kỷ lục & lịch sử đấu, và **Tuỳ chỉnh Ảnh** tự thay hình PNG/JPG cho từng nhân vật hoặc trụ.
+- **3 Độ khó & Hệ thống hoàn chỉnh:** `Dễ` / `Thường` / `Khó`, **cốt truyện dẫn nhập theo từng màn chơi**, 30 wave thiết kế sẵn + chế độ **Vô tận**, đổi mục tiêu từng trụ (`Gần đích` / `Máu cao` / `Máu thấp`), tự động gọi wave, nhạc nền Synth Live + SFX, lưu kỷ lục & lịch sử đấu, và **Tuỳ chỉnh Ảnh** tự thay hình PNG/JPG cho từng nhân vật hoặc trụ.
 
 ## Phím tắt trong trận
 

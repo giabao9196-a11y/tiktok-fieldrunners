@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tiktok-fieldrunners-v4';
+const CACHE_NAME = 'tiktok-fieldrunners-v5';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -6,6 +6,7 @@ const APP_SHELL_ASSETS = [
   './style.css',
   './manifest.webmanifest',
   './src/config.js',
+  './src/story.js',
   './src/storage.js',
   './src/audio.js',
   './src/pathfinding.js',

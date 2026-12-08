@@ -2,7 +2,7 @@
   'use strict';
 
   const TFR = (global.TFR = global.TFR || {});
-  const { GRID, ECONOMY, DIFFICULTIES, DIFFICULTY_ORDER, MAPS, MAP_ORDER, TOWERS, TOWER_ORDER, ENEMIES, ENEMY_ORDER } = TFR;
+  const { GRID, ECONOMY, DIFFICULTIES, DIFFICULTY_ORDER, MAPS, MAP_ORDER, TOWERS, TOWER_ORDER, ENEMIES, ENEMY_ORDER, STORY } = TFR;
   const PF = TFR.Pathfinding;
   const Sprites = TFR.Sprites;
   const Audio = TFR.audio;
@@ -48,6 +48,7 @@
         autoWave: false,
         showGrid: true,
         screenShake: true,
+        showStory: true,
         difficulty: 'normal',
         mapId: 'grasslands'
       };
@@ -62,12 +63,21 @@
       this.autoWave = !!this.settings.autoWave;
       this.showGrid = this.settings.showGrid !== false;
       this.screenShake = this.settings.screenShake !== false;
+      this.showStory = this.settings.showStory !== false;
 
       Audio.setSfxVolume(this.settings.sfxVolume);
       Audio.setBgmVolume(this.settings.bgmVolume);
       Audio.setMuted(this.settings.muted);
 
-      this.status = 'menu'; // 'menu' | 'playing' | 'victory' | 'gameover'
+      this.status = 'menu'; // 'menu' | 'story' | 'playing' | 'victory' | 'gameover'
+      this.storyState = {
+        chapter: null,
+        slideIndex: 0,
+        charIndex: 0,
+        typing: false,
+        timer: null,
+        onComplete: null
+      };
       this.endlessMode = false;
       this.paused = false;
       this.speedMultiplier = 1;
@@ -175,6 +185,19 @@
         btnStartPlay: document.getElementById('btnStartPlay'),
         startMapCards: document.getElementById('startMapCards'),
         startDiffCards: document.getElementById('startDiffCards'),
+        storyOverlay: document.getElementById('storyOverlay'),
+        storyChapterBadge: document.getElementById('storyChapterBadge'),
+        storyChapterTitle: document.getElementById('storyChapterTitle'),
+        storyDots: document.getElementById('storyDots'),
+        storyPortraitFrame: document.getElementById('storyPortraitFrame'),
+        storyPortraitImg: document.getElementById('storyPortraitImg'),
+        storySpeaker: document.getElementById('storySpeaker'),
+        storyRole: document.getElementById('storyRole'),
+        storyText: document.getElementById('storyText'),
+        storyMission: document.getElementById('storyMission'),
+        btnStorySkip: document.getElementById('btnStorySkip'),
+        btnStoryPrev: document.getElementById('btnStoryPrev'),
+        btnStoryNext: document.getElementById('btnStoryNext'),
         endOverlay: document.getElementById('endOverlay'),
         endTitle: document.getElementById('endTitle'),
         endSubtitle: document.getElementById('endSubtitle'),
@@ -194,6 +217,8 @@
         chkAutoWave: document.getElementById('chkAutoWave'),
         chkShowGrid: document.getElementById('chkShowGrid'),
         chkScreenShake: document.getElementById('chkScreenShake'),
+        chkShowStory: document.getElementById('chkShowStory'),
+        btnReplayStory: document.getElementById('btnReplayStory'),
         btnCloseSettings: document.getElementById('btnCloseSettings'),
         scoresModal: document.getElementById('scoresModal'),
         scoresBestGrid: document.getElementById('scoresBestGrid'),
@@ -242,10 +267,13 @@
       });
 
       this.dom.mapSelect.addEventListener('change', (e) => {
-        this.selectMap(e.target.value, this.status === 'playing');
+        this.selectMap(e.target.value, this.status === 'playing' || this.status === 'story');
       });
 
       this.dom.btnStartPlay.addEventListener('click', () => this.startPlaying());
+      this.dom.btnStorySkip.addEventListener('click', () => this.skipStoryIntro());
+      this.dom.btnStoryPrev.addEventListener('click', () => this.prevStorySlide());
+      this.dom.btnStoryNext.addEventListener('click', () => this.advanceStorySlide());
       this.dom.btnWave.addEventListener('click', () => this.triggerNextWave());
       this.dom.btnSpeed.addEventListener('click', () => this.cycleSpeed());
       this.dom.btnPause.addEventListener('click', () => this.togglePause());
@@ -344,6 +372,27 @@
         this.persistSettings({ screenShake: this.screenShake });
       });
 
+      this.dom.chkShowStory.addEventListener('change', (e) => {
+        this.showStory = !!e.target.checked;
+        this.persistSettings({ showStory: this.showStory });
+      });
+
+      this.dom.btnReplayStory.addEventListener('click', () => {
+        this.dom.settingsModal.classList.add('hidden');
+        this.dom.startOverlay.classList.add('hidden');
+        this.dom.endOverlay.classList.add('hidden');
+        const resumeStatus = this.status === 'menu' ? 'menu' : 'playing';
+        this.openStoryIntro(this.mapId, () => {
+          if (resumeStatus === 'menu') {
+            this.status = 'menu';
+            this.dom.startOverlay.classList.remove('hidden');
+            this.updateUI();
+          } else {
+            this.enterPlayingState(false);
+          }
+        });
+      });
+
       // Scores modal
       this.dom.btnScores.addEventListener('click', () => this.openScoresModal());
       this.dom.btnCloseScores.addEventListener('click', () => {
@@ -391,6 +440,7 @@
       this.dom.chkAutoWave.checked = this.autoWave;
       this.dom.chkShowGrid.checked = this.showGrid;
       this.dom.chkScreenShake.checked = this.screenShake;
+      this.dom.chkShowStory.checked = this.showStory;
     }
 
     syncStartSelectionUI() {
@@ -430,6 +480,10 @@
           this.dom.scoresModal.classList.add('hidden');
           return;
         }
+        if (this.status === 'story') {
+          this.skipStoryIntro();
+          return;
+        }
         this.cancelSelection();
         return;
       }
@@ -439,6 +493,17 @@
         !this.dom.settingsModal.classList.contains('hidden') ||
         !this.dom.scoresModal.classList.contains('hidden')
       ) {
+        return;
+      }
+
+      if (this.status === 'story') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.advanceStorySlide();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          this.prevStorySlide();
+        }
         return;
       }
 
@@ -467,10 +532,11 @@
       this.syncStartSelectionUI();
       this.resetGameState(mapId, !startImmediately);
       if (startImmediately) {
-        this.status = 'playing';
-        Audio.ensureContext();
-        Audio.startBgm();
-        this.dom.startOverlay.classList.add('hidden');
+        if (this.showStory && STORY && STORY[this.mapId]) {
+          this.openStoryIntro(this.mapId, () => this.enterPlayingState(true));
+        } else {
+          this.enterPlayingState(true);
+        }
       }
     }
 
@@ -486,16 +552,156 @@
 
     startPlaying() {
       Audio.ensureContext();
-      Audio.startBgm();
-      this.status = 'playing';
-      this.paused = false;
       this.dom.startOverlay.classList.add('hidden');
       this.dom.endOverlay.classList.add('hidden');
+      if (this.showStory && STORY && STORY[this.mapId]) {
+        this.openStoryIntro(this.mapId, () => this.enterPlayingState(true));
+      } else {
+        this.enterPlayingState(true);
+      }
+    }
+
+    enterPlayingState(showStartHint) {
+      Audio.ensureContext();
+      if (!this.paused) Audio.startBgm();
+      this.status = 'playing';
+      this.dom.startOverlay.classList.add('hidden');
+      this.dom.endOverlay.classList.add('hidden');
+      this.dom.storyOverlay.classList.add('hidden');
       this.updateUI();
-      this.showToast('Đặt trụ tạo mê cung, rồi bấm "Gọi Wave" để bắt đầu!');
+      if (showStartHint) {
+        this.showToast('Đặt trụ tạo mê cung, rồi bấm "Gọi Wave" để bắt đầu!');
+      }
+    }
+
+    stopStoryTypewriter() {
+      if (this.storyState.timer) {
+        clearInterval(this.storyState.timer);
+        this.storyState.timer = null;
+      }
+      this.storyState.typing = false;
+      if (this.dom.storyText) {
+        this.dom.storyText.classList.remove('typing');
+      }
+    }
+
+    openStoryIntro(mapId, onComplete) {
+      const chapter = STORY && STORY[mapId];
+      if (!chapter || !chapter.slides || chapter.slides.length === 0) {
+        if (onComplete) onComplete();
+        return;
+      }
+
+      this.stopStoryTypewriter();
+      this.status = 'story';
+      this.storyState.chapter = chapter;
+      this.storyState.slideIndex = 0;
+      this.storyState.onComplete = onComplete || (() => this.enterPlayingState(true));
+
+      this.dom.storyChapterBadge.textContent = chapter.chapterBadge;
+      this.dom.storyChapterTitle.textContent = chapter.chapterTitle;
+      this.dom.storyOverlay.classList.remove('hidden');
+      this.updateUI();
+      this.renderStorySlide(0);
+    }
+
+    renderStorySlide(index) {
+      const chapter = this.storyState.chapter;
+      if (!chapter) return;
+      const slides = chapter.slides;
+      const idx = Math.max(0, Math.min(slides.length - 1, index));
+      this.storyState.slideIndex = idx;
+      const slide = slides[idx];
+      const isLast = idx === slides.length - 1;
+
+      this.stopStoryTypewriter();
+
+      // Step indicator dots
+      this.dom.storyDots.innerHTML = '';
+      for (let i = 0; i < slides.length; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'story-dot' + (i === idx ? ' active' : i < idx ? ' done' : '');
+        this.dom.storyDots.appendChild(dot);
+      }
+
+      this.dom.storyPortraitFrame.className = `story-portrait-frame ${slide.side || 'ally'}`;
+      this.dom.storyPortraitImg.src = slide.portrait;
+      this.dom.storyPortraitImg.alt = slide.speaker;
+      this.dom.storySpeaker.textContent = slide.speaker;
+      this.dom.storyRole.textContent = slide.role;
+      this.dom.storyRole.className = `story-role-pill ${slide.side || 'ally'}`;
+
+      if (isLast && chapter.missionTip) {
+        this.dom.storyMission.textContent = chapter.missionTip;
+        this.dom.storyMission.classList.remove('hidden');
+      } else {
+        this.dom.storyMission.classList.add('hidden');
+      }
+
+      this.dom.btnStoryPrev.disabled = idx === 0;
+      this.dom.btnStoryNext.textContent = isLast ? 'VÀO TRẬN NGAY ▶' : 'Tiếp tục ▶';
+
+      // Typewriter animation
+      const fullText = slide.text;
+      this.storyState.charIndex = 0;
+      this.storyState.typing = true;
+      this.dom.storyText.textContent = '';
+      this.dom.storyText.classList.add('typing');
+
+      this.storyState.timer = setInterval(() => {
+        this.storyState.charIndex += 1;
+        this.dom.storyText.textContent = fullText.slice(0, this.storyState.charIndex);
+        if (this.storyState.charIndex % 2 === 1) {
+          Audio.playTypeBlip(slide.side);
+        }
+        if (this.storyState.charIndex >= fullText.length) {
+          this.stopStoryTypewriter();
+        }
+      }, 24);
+    }
+
+    advanceStorySlide() {
+      if (this.status !== 'story' || !this.storyState.chapter) return;
+      const slides = this.storyState.chapter.slides;
+      if (this.storyState.typing) {
+        this.stopStoryTypewriter();
+        this.dom.storyText.textContent = slides[this.storyState.slideIndex].text;
+        return;
+      }
+      if (this.storyState.slideIndex < slides.length - 1) {
+        this.renderStorySlide(this.storyState.slideIndex + 1);
+      } else {
+        this.finishStoryIntro();
+      }
+    }
+
+    prevStorySlide() {
+      if (this.status !== 'story' || !this.storyState.chapter) return;
+      if (this.storyState.slideIndex > 0) {
+        this.renderStorySlide(this.storyState.slideIndex - 1);
+      }
+    }
+
+    skipStoryIntro() {
+      if (this.status !== 'story') return;
+      this.finishStoryIntro();
+    }
+
+    finishStoryIntro() {
+      this.stopStoryTypewriter();
+      this.dom.storyOverlay.classList.add('hidden');
+      const cb = this.storyState.onComplete;
+      this.storyState.chapter = null;
+      this.storyState.onComplete = null;
+      if (cb) cb();
+      else this.enterPlayingState(true);
     }
 
     resetGameState(mapId, stayInMenu) {
+      this.stopStoryTypewriter();
+      if (this.dom && this.dom.storyOverlay) {
+        this.dom.storyOverlay.classList.add('hidden');
+      }
       this.mapId = mapId || this.mapId;
       this.map = MAPS[this.mapId];
       const diff = DIFFICULTIES[this.difficulty] || DIFFICULTIES.normal;
@@ -1539,10 +1745,12 @@
         });
       }
 
+      const storyChapter = STORY && STORY[this.mapId];
       this.dom.endTitle.textContent = isVictory ? 'CHIẾN THẮNG RỰC RỠ!' : 'LIVE ĐÃ KẾT THÚC!';
       this.dom.endTitle.className = isVictory ? 'end-title victory' : 'end-title gameover';
       this.dom.endSubtitle.textContent = isVictory
-        ? `Bạn đã phòng thủ thành công qua 30 Wave ở độ khó ${diff.name}!`
+        ? `Bạn đã phòng thủ thành công qua 30 Wave ở độ khó ${diff.name}!` +
+          (storyChapter && storyChapter.victoryQuote ? ' ' + storyChapter.victoryQuote : '')
         : `Phòng tuyến thất thủ tại Wave ${this.waveNumber} (${diff.name}). Thử lại chiến thuật mới nhé!`;
 
       this.dom.endStats.innerHTML = `

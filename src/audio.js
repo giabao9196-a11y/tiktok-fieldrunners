@@ -242,6 +242,17 @@
         this.tone(n, n * 1.02, 0.18, 'triangle', 0.08, idx * 0.11);
       });
     }
+
+    playTypeBlip(side) {
+      if (!this.canThrottle('type_blip', 55)) return;
+      if (side === 'boss') {
+        this.tone(240, 210, 0.04, 'triangle', 0.024);
+      } else if (side === 'enemy') {
+        this.tone(360, 320, 0.035, 'triangle', 0.02);
+      } else {
+        this.tone(680, 740, 0.035, 'sine', 0.022);
+      }
+    }
   }
 
   TFR.audio = new SoundManager();

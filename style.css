@@ -1019,11 +1019,222 @@ body {
   color: var(--cyan);
 }
 
+.setting-story-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .toggle-switch {
   width: 18px;
   height: 18px;
   accent-color: var(--emerald);
   cursor: pointer;
+}
+
+/* ==================== STORY CUTSCENE OVERLAY ==================== */
+.story-card {
+  width: min(720px, 100%);
+  text-align: left;
+  padding: 16px 20px;
+  border: 2px solid rgba(37, 244, 238, 0.35);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.8), 0 0 28px rgba(37, 244, 238, 0.14);
+}
+
+.story-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 12px;
+}
+
+.story-title-wrap h2 {
+  font-size: 19px;
+  margin-top: 2px;
+}
+
+.story-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.story-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.story-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.story-dot.active {
+  width: 20px;
+  background: var(--cyan);
+}
+
+.story-dot.done {
+  background: var(--emerald);
+}
+
+.story-body {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.story-portrait-frame {
+  width: 124px;
+  height: 124px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: radial-gradient(circle at 35% 30%, #2b3554, #111624);
+  border: 2px solid var(--cyan);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+.story-portrait-frame.ally {
+  border-color: var(--emerald);
+  box-shadow: 0 0 20px rgba(47, 230, 130, 0.28);
+}
+
+.story-portrait-frame.enemy {
+  border-color: var(--pink);
+  background: radial-gradient(circle at 35% 30%, #441c31, #15101d);
+  box-shadow: 0 0 20px rgba(254, 44, 85, 0.3);
+}
+
+.story-portrait-frame.boss {
+  border-color: var(--gold);
+  background: radial-gradient(circle at 35% 30%, #4e3410, #17120d);
+  box-shadow: 0 0 24px rgba(255, 209, 102, 0.42);
+}
+
+.story-portrait-frame img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+  animation: portraitFloat 2.6s ease-in-out infinite;
+}
+
+@keyframes portraitFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.story-dialogue-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgba(10, 14, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.story-speaker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.story-speaker-row strong {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.story-role-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(37, 244, 238, 0.14);
+  border: 1px solid rgba(37, 244, 238, 0.35);
+  color: var(--cyan);
+}
+
+.story-role-pill.enemy {
+  background: rgba(254, 44, 85, 0.16);
+  border-color: rgba(254, 44, 85, 0.45);
+  color: #ff8aa2;
+}
+
+.story-role-pill.boss {
+  background: rgba(255, 209, 102, 0.18);
+  border-color: rgba(255, 209, 102, 0.55);
+  color: var(--gold);
+}
+
+.story-text {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #e6ecf8;
+  min-height: 62px;
+}
+
+.story-text.typing::after {
+  content: '▍';
+  color: var(--cyan);
+  margin-left: 2px;
+  animation: cursorBlink 0.7s steps(2, start) infinite;
+}
+
+@keyframes cursorBlink {
+  to {
+    opacity: 0;
+  }
+}
+
+.story-mission {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(47, 230, 130, 0.14);
+  border: 1px solid rgba(47, 230, 130, 0.45);
+  color: #9ff7c5;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.story-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.story-hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.story-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Scores */

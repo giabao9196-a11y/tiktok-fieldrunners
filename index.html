@@ -153,6 +153,44 @@
           </div>
         </div>
 
+        <!-- Story Briefing Cutscene Overlay -->
+        <div id="storyOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Cốt truyện màn chơi">
+          <div class="overlay-card story-card">
+            <div class="story-header">
+              <div class="story-title-wrap">
+                <span id="storyChapterBadge" class="overlay-badge">CHƯƠNG 1</span>
+                <h2 id="storyChapterTitle">Cơn Bão Phiên Live Đầu Tiên</h2>
+              </div>
+              <div class="story-header-right">
+                <div id="storyDots" class="story-dots" aria-hidden="true"></div>
+                <button id="btnStorySkip" type="button" class="btn btn-steel btn-sm">Bỏ qua ⏭</button>
+              </div>
+            </div>
+
+            <div class="story-body">
+              <div id="storyPortraitFrame" class="story-portrait-frame ally">
+                <img id="storyPortraitImg" src="assets/gifts/rose.webp" alt="" />
+              </div>
+              <div class="story-dialogue-box">
+                <div class="story-speaker-row">
+                  <strong id="storySpeaker">Trợ Lý Hoa Hồng</strong>
+                  <span id="storyRole" class="story-role-pill">Đơn vị Tiên phong</span>
+                </div>
+                <p id="storyText" class="story-text"></p>
+                <div id="storyMission" class="story-mission hidden"></div>
+              </div>
+            </div>
+
+            <div class="story-footer">
+              <span class="story-hint">Enter / Space: Tiếp tục • Esc: Bỏ qua</span>
+              <div class="story-actions">
+                <button id="btnStoryPrev" type="button" class="btn btn-steel btn-sm">◀ Trước</button>
+                <button id="btnStoryNext" type="button" class="btn btn-go">Tiếp tục ▶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Victory / Game Over Overlay -->
         <div id="endOverlay" class="overlay hidden">
           <div class="overlay-card end-card">
@@ -276,6 +314,16 @@
           </div>
           <input id="chkScreenShake" type="checkbox" class="toggle-switch" checked />
         </label>
+        <div class="setting-row">
+          <div>
+            <strong>Hiện cốt truyện trước màn chơi</strong>
+            <small>Mở đoạn hội thoại giới thiệu nhiệm vụ khi vào bản đồ mới</small>
+          </div>
+          <div class="setting-story-controls">
+            <button id="btnReplayStory" type="button" class="btn btn-cyan btn-xs">Xem lại</button>
+            <input id="chkShowStory" type="checkbox" class="toggle-switch" checked />
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -301,6 +349,7 @@
   </div>
 
   <script src="src/config.js"></script>
+  <script src="src/story.js"></script>
   <script src="src/storage.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/pathfinding.js"></script>

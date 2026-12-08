@@ -16,6 +16,7 @@
     autoWave: false,
     showGrid: true,
     screenShake: true,
+    showStory: true,
     difficulty: 'normal',
     mapId: 'grasslands'
   };
