@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d14" />
+  <title>TikTok Fieldrunners — Quà Live Tower Defense</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" data-map="grasslands">
+    <!-- TOP GAME HUD -->
+    <header class="top-bar">
+      <div class="hud-cluster left-cluster">
+        <div class="brand">
+          <img class="brand-emblem" src="assets/icon-192.png" alt="" width="30" height="30" />
+          <div class="brand-text">
+            <h1>TikTok Fieldrunners</h1>
+            <span class="brand-tag">FIELDRUNNERS × LIVE</span>
+          </div>
+        </div>
+
+        <div class="map-switcher">
+          <select id="mapSelect" aria-label="Chọn bản đồ">
+            <option value="grasslands">Sân Cỏ Cổ Điển</option>
+            <option value="crossroads">Ngã Tư Live</option>
+            <option value="studio">Sân Khấu PK</option>
+          </select>
+          <span id="diffBadge" class="diff-badge normal" title="Độ khó hiện tại">Thường</span>
+        </div>
+
+        <div class="stats-group">
+          <div class="stat-pill coins" title="Xu TikTok để xây và nâng cấp trụ">
+            <span class="stat-ico coin-ico" aria-hidden="true">●</span>
+            <span class="stat-label">Xu</span>
+            <strong id="statCoins">100</strong>
+          </div>
+          <div class="stat-pill lives" title="Số Tim còn lại">
+            <span class="stat-ico heart-ico" aria-hidden="true">♥</span>
+            <span class="stat-label">Tim</span>
+            <strong id="statLives">20</strong>
+          </div>
+          <div class="stat-pill wave">
+            <span class="stat-ico wave-ico" aria-hidden="true">⚑</span>
+            <span class="stat-label">Wave</span>
+            <strong id="statWave">0 / 30</strong>
+          </div>
+          <div class="stat-pill score">
+            <span class="stat-ico score-ico" aria-hidden="true">★</span>
+            <span class="stat-label">Điểm</span>
+            <strong id="statScore">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-cluster controls-group">
+        <button id="btnWave" class="btn btn-go" type="button">Gọi Wave 1 ▶</button>
+        <button id="btnSpeed" class="btn btn-steel" type="button" title="Đổi tốc độ">1x</button>
+        <button id="btnPause" class="btn btn-steel" type="button" title="Phím Space">Tạm dừng</button>
+        <button id="btnMute" class="btn btn-steel" type="button" title="Bật/tắt âm thanh">Âm thanh</button>
+        <button id="btnSkins" class="btn btn-cyan" type="button" title="Đổi ảnh nhân vật & trụ">Ảnh</button>
+        <button id="btnScores" class="btn btn-steel" type="button" title="Kỷ lục & Lịch sử đấu">Xếp hạng</button>
+        <button id="btnSettings" class="btn btn-steel" type="button" title="Âm lượng & tuỳ chọn">Cài đặt</button>
+        <button id="btnRestart" class="btn btn-ruby-outline" type="button">Chơi lại</button>
+      </div>
+    </header>
+
+    <!-- CENTER BATTLEFIELD ARENA -->
+    <main class="stage-area">
+      <div class="stage-frame">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Toast feedback -->
+        <div id="toastBanner" class="toast-banner hidden" role="status"></div>
+
+        <!-- TikTok Live Boss Gift Banner -->
+        <div id="giftBanner" class="gift-banner hidden">
+          <canvas id="giftBannerIcon" width="46" height="46"></canvas>
+          <div class="gift-banner-text">
+            <div id="giftBannerTitle" class="gift-banner-title">SƯ TỬ ĐÃ XUẤT HIỆN!</div>
+            <div id="giftBannerSub" class="gift-banner-sub">Quà khủng 29,999 Xu</div>
+          </div>
+        </div>
+
+        <!-- Start / Title Screen Overlay -->
+        <div id="startOverlay" class="overlay">
+          <div class="overlay-card start-card">
+            <div class="title-hero">
+              <img src="assets/icon-192.png" alt="TikTok Fieldrunners" class="title-emblem" width="54" height="54" />
+              <div class="title-hero-text">
+                <div class="overlay-badge">TIKTOK LIVE × FIELDRUNNERS</div>
+                <h2>Bảo vệ Phòng Live của Bạn!</h2>
+              </div>
+            </div>
+            <p class="overlay-desc">
+              Đặt trụ quà TikTok lên chiến trường để <strong>tự xếp mê cung</strong> kéo dài đường đi của Heo Hồng,
+              Chó Corgi, Gấu Trúc, Siêu Xe và Boss Sư Tử. Quân bay (UFO, Cá Voi, TikTok Universe) bay thẳng xuyên mê cung!
+            </p>
+
+            <div class="start-section-label">Chọn Chiến Trường</div>
+            <div id="startMapCards" class="map-cards three-col">
+              <button type="button" class="map-card active" data-map="grasslands">
+                <img src="assets/maps/grasslands.jpg" alt="Sân Cỏ Cổ Điển" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Sân Cỏ Cổ Điển</div>
+                  <div class="map-card-sub">1 làn chính • Tự do xếp mê cung</div>
+                </div>
+              </button>
+              <button type="button" class="map-card" data-map="crossroads">
+                <img src="assets/maps/crossroads.jpg" alt="Ngã Tư Live" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Ngã Tư Live</div>
+                  <div class="map-card-sub">2 làn giao nhau • Sa mạc vàng</div>
+                </div>
+              </button>
+              <button type="button" class="map-card" data-map="studio">
+                <img src="assets/maps/studio.jpg" alt="Sân Khấu PK" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Sân Khấu PK</div>
+                  <div class="map-card-sub">2 làn song song • Tường PK</div>
+                </div>
+              </button>
+            </div>
+
+            <div class="start-section-label">Chọn Độ Khó</div>
+            <div id="startDiffCards" class="diff-pills">
+              <button type="button" class="diff-pill" data-diff="easy">
+                <strong>Dễ</strong>
+                <span>130 Xu • 25 Tim • Quái nhẹ</span>
+              </button>
+              <button type="button" class="diff-pill active" data-diff="normal">
+                <strong>Thường</strong>
+                <span>100 Xu • 20 Tim • Chuẩn FR</span>
+              </button>
+              <button type="button" class="diff-pill" data-diff="hard">
+                <strong>Khó</strong>
+                <span>85 Xu • 12 Tim • x1.5 Điểm</span>
+              </button>
+            </div>
+
+            <div class="tips-row">
+              <span>Phím <b>1–4</b>: Chọn trụ</span>
+              <span>Phím <b>U</b>: Nâng cấp</span>
+              <span>Phím <b>S</b>: Bán trụ</span>
+              <span>Phím <b>Space</b>: Tạm dừng</span>
+            </div>
+
+            <button id="btnStartPlay" type="button" class="btn btn-go btn-lg">
+              CHƠI NGAY ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- Victory / Game Over Overlay -->
+        <div id="endOverlay" class="overlay hidden">
+          <div class="overlay-card end-card">
+            <h2 id="endTitle" class="end-title">CHIẾN THẮNG!</h2>
+            <p id="endSubtitle" class="overlay-desc"></p>
+            <div id="endStats" class="end-stats"></div>
+            <div class="end-actions">
+              <button id="btnContinueEndless" type="button" class="btn btn-cyan hidden">
+                Chơi tiếp (Vô tận)
+              </button>
+              <button id="btnEndScores" type="button" class="btn btn-steel">Xem Xếp hạng</button>
+              <button id="btnPlayAgain" type="button" class="btn btn-go">Chơi lại</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM TACTICAL GAME DOCK -->
+    <footer class="bottom-hud">
+      <section class="hud-panel build-panel">
+        <div class="panel-heading">Kho Trụ Quà TikTok <small>(Phím 1–4)</small></div>
+        <div id="towerCards" class="tower-cards"></div>
+      </section>
+
+      <section class="hud-panel inspector-panel">
+        <div class="panel-heading">Chỉ Huy Trụ</div>
+        <div id="inspectorEmpty" class="inspector-empty">
+          Click trụ trên sân để đổi mục tiêu, nâng cấp hoặc bán (+70% Xu). Chuột phải / Esc để huỷ.
+        </div>
+        <div id="inspectorBody" class="inspector-body hidden">
+          <div class="inspector-head">
+            <canvas id="inspectorIcon" width="42" height="42"></canvas>
+            <div>
+              <div id="inspectorName" class="inspector-name"></div>
+              <div id="inspectorStars" class="inspector-stars"></div>
+            </div>
+          </div>
+          <div id="inspectorStats" class="inspector-stats"></div>
+          <div class="inspector-actions">
+            <button id="btnTargetMode" type="button" class="btn btn-steel btn-xs">Mục tiêu: Gần đích</button>
+            <button id="btnUpgrade" type="button" class="btn btn-go btn-xs">Nâng cấp</button>
+            <button id="btnSell" type="button" class="btn btn-ruby-outline btn-xs">Bán</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="hud-panel wave-panel">
+        <div id="wavePreviewTitle" class="panel-heading">Sắp tới: Wave 1</div>
+        <div id="wavePreviewList" class="wave-preview-list"></div>
+      </section>
+    </footer>
+  </div>
+
+  <!-- CUSTOM SKIN MODAL -->
+  <div id="skinModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Tuỳ chỉnh hình ảnh nhân vật">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Tuỳ chỉnh Ảnh Nhân vật &amp; Trụ TikTok</h3>
+          <p>Tải ảnh PNG/JPG của bạn lên — game tự động lưu lại cho các lần chơi sau.</p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnResetSkins" type="button" class="btn btn-ruby-outline btn-sm">Khôi phục mặc định</button>
+          <button id="btnCloseSkins" type="button" class="btn btn-steel btn-sm">Đóng</button>
+        </div>
+      </div>
+      <div id="skinGrid" class="skin-grid"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Cài đặt game">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h3>Cài đặt Hệ thống</h3>
+          <p>Điều chỉnh âm thanh và trải nghiệm điều khiển trận đấu.</p>
+        </div>
+        <button id="btnCloseSettings" type="button" class="btn btn-steel btn-sm">Đóng</button>
+      </div>
+      <div class="settings-list">
+        <label class="setting-row">
+          <div>
+            <strong>Nhạc nền Synth Live (BGM)</strong>
+            <small>Âm nhạc nền nhịp điệu trong khi chơi</small>
+          </div>
+          <div class="setting-range">
+            <input id="rngBgm" type="range" min="0" max="100" value="40" />
+            <span id="valBgm">40%</span>
+          </div>
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>Hiệu ứng âm thanh (SFX)</strong>
+            <small>Tiếng bắn trụ, nổ pháo hoa, sét Ngân Hà, Boss</small>
+          </div>
+          <div class="setting-range">
+            <input id="rngSfx" type="range" min="0" max="100" value="75" />
+            <span id="valSfx">75%</span>
+          </div>
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>Tự động gọi Wave tiếp theo</strong>
+            <small>Tự động đếm ngược 2.5 giây sau khi dọn sạch wave</small>
+          </div>
+          <input id="chkAutoWave" type="checkbox" class="toggle-switch" />
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>Hiện đường lưới sân đấu</strong>
+            <small>Hiển thị kẻ ô chiến thuật mờ trên bản đồ</small>
+          </div>
+          <input id="chkShowGrid" type="checkbox" class="toggle-switch" checked />
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>Hiệu ứng rung màn hình</strong>
+            <small>Rung nhẹ khi pháo hoa nổ lớn hoặc Boss xuất hiện</small>
+          </div>
+          <input id="chkScreenShake" type="checkbox" class="toggle-switch" checked />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCORES / LEADERBOARD MODAL -->
+  <div id="scoresModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Xếp hạng và lịch sử đấu">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Kỷ lục Cá nhân &amp; Lịch sử Trận đấu</h3>
+          <p>Điểm cao nhất theo từng bản đồ và độ khó được lưu tự động trên máy.</p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnClearScores" type="button" class="btn btn-ruby-outline btn-sm">Xoá lịch sử</button>
+          <button id="btnCloseScores" type="button" class="btn btn-steel btn-sm">Đóng</button>
+        </div>
+      </div>
+      <div class="scores-section-title">Kỷ lục theo Bản đồ</div>
+      <div id="scoresBestGrid" class="scores-best-grid"></div>
+      <div class="scores-section-title">Các trận gần đây</div>
+      <div id="scoresHistoryList" class="scores-history-list"></div>
+    </div>
+  </div>
+
+  <script src="src/config.js"></script>
+  <script src="src/storage.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/pathfinding.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && /^https?:/.test(window.location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

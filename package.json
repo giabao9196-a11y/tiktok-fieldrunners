@@ -1,0 +1,44 @@
+{
+  "name": "tiktok-fieldrunners",
+  "productName": "TikTok Fieldrunners",
+  "version": "1.0.0",
+  "description": "Game thủ thành xếp mê cung phong cách TikTok Live với bộ quà tặng nổi tiếng.",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "com.tiktok.fieldrunners",
+    "productName": "TikTok Fieldrunners",
+    "compression": "store",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "style.css",
+      "manifest.webmanifest",
+      "sw.js",
+      "src/**/*",
+      "assets/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}
