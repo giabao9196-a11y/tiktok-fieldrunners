@@ -14,8 +14,6 @@ Game thủ thành **Fieldrunners** (lưới mở tự do xếp mê cung — mazi
 2. Bấm đúp để mở game ngay (`F11` để bật/tắt toàn màn hình).
 3. *Lưu ý Windows SmartScreen:* Do file chưa ký chứng chỉ thương mại (unsigned), nếu Windows hiện cảnh báo bảo vệ, bấm **More info** → **Run anyway** để chạy.
 
-> *(Nếu repository đang ở chế độ **Private**, chỉ chủ sở hữu hoặc thành viên được mời mới tải được qua các link trên — hãy chuyển sang **Public** trong Settings nếu muốn chia sẻ công khai cho bạn bè.)*
-
 ## Tính năng nổi bật
 
 - **Cơ chế chuẩn Fieldrunners:** Đặt trụ tự do trên lưới `18×11` để kéo dài đường đi; thuật toán tìm đường BFS cập nhật đường chạy theo thời gian thực và tự động chặn thao tác bịt kín lối đi hay nhốt kín quân địch.
