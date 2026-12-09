@@ -141,6 +141,10 @@
 
     preloadMapImages() {
       if (typeof Image === 'undefined') return;
+      const customGround = new Image();
+      customGround.src = 'assets/maps/custom-ground.jpg';
+      this.groundThemeImage = customGround;
+
       MAP_ORDER.forEach((id) => {
         const img = new Image();
         img.src = `assets/maps/${id}.jpg`;
@@ -2097,10 +2101,95 @@
       ctx.restore();
     }
 
+    buildGroundThemeCanvas(groundImg) {
+      if (typeof document === 'undefined') return null;
+      const off = document.createElement('canvas');
+      off.width = GRID.WIDTH;
+      off.height = GRID.HEIGHT;
+      const octx = off.getContext('2d');
+
+      // Smooth studio backdrop matching the photo's lighting
+      const bgGrad = octx.createLinearGradient(0, 0, GRID.WIDTH, GRID.HEIGHT);
+      bgGrad.addColorStop(0, '#eef0f2');
+      bgGrad.addColorStop(0.5, '#d6dbe0');
+      bgGrad.addColorStop(1, '#bcc2c9');
+      octx.fillStyle = bgGrad;
+      octx.fillRect(0, 0, GRID.WIDTH, GRID.HEIGHT);
+
+      const softbox = octx.createRadialGradient(
+        GRID.WIDTH * 0.22,
+        GRID.HEIGHT * 0.16,
+        20,
+        GRID.WIDTH * 0.22,
+        GRID.HEIGHT * 0.16,
+        GRID.WIDTH * 0.65
+      );
+      softbox.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+      softbox.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      octx.fillStyle = softbox;
+      octx.fillRect(0, 0, GRID.WIDTH, GRID.HEIGHT);
+
+      const iw = groundImg.naturalWidth;
+      const ih = groundImg.naturalHeight;
+      const boardRatio = GRID.WIDTH / GRID.HEIGHT;
+      const imgRatio = iw / ih;
+
+      if (imgRatio < boardRatio) {
+        const dw = Math.round(GRID.HEIGHT * imgRatio);
+        const dx = Math.round((GRID.WIDTH - dw) / 2);
+
+        // Feather the extreme left/right portrait edges so it blends seamlessly into the studio ground
+        const pCanvas = document.createElement('canvas');
+        pCanvas.width = dw;
+        pCanvas.height = GRID.HEIGHT;
+        const pctx = pCanvas.getContext('2d');
+        pctx.drawImage(groundImg, 0, 0, dw, GRID.HEIGHT);
+
+        pctx.globalCompositeOperation = 'destination-in';
+        const maskGrad = pctx.createLinearGradient(0, 0, dw, 0);
+        maskGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        maskGrad.addColorStop(0.08, 'rgba(0, 0, 0, 1)');
+        maskGrad.addColorStop(0.92, 'rgba(0, 0, 0, 1)');
+        maskGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        pctx.fillStyle = maskGrad;
+        pctx.fillRect(0, 0, dw, GRID.HEIGHT);
+
+        octx.drawImage(pCanvas, dx, 0);
+      } else {
+        const scale = Math.max(GRID.WIDTH / iw, GRID.HEIGHT / ih);
+        const sw = GRID.WIDTH / scale;
+        const sh = GRID.HEIGHT / scale;
+        const sx = (iw - sw) / 2;
+        const sy = (ih - sh) / 2;
+        octx.drawImage(groundImg, sx, sy, sw, sh, 0, 0, GRID.WIDTH, GRID.HEIGHT);
+      }
+
+      return off;
+    }
+
     renderBoard(ctx) {
       const theme = this.map.theme;
+      const groundImg = this.groundThemeImage;
+      const hasCustomGround = !!(groundImg && groundImg.complete && groundImg.naturalWidth > 0);
       const mapImg = this.mapImages && this.mapImages[this.mapId];
-      if (mapImg && mapImg.complete && mapImg.naturalWidth > 0) {
+
+      if (hasCustomGround) {
+        if (!this.groundThemeCanvas) {
+          this.groundThemeCanvas = this.buildGroundThemeCanvas(groundImg);
+        }
+        if (this.groundThemeCanvas) {
+          ctx.drawImage(this.groundThemeCanvas, 0, 0);
+        }
+
+        // Subtle stage tint & soft scrim for tower/projectile readability
+        const stageTints = {
+          grasslands: 'rgba(20, 48, 38, 0.14)',
+          crossroads: 'rgba(38, 28, 48, 0.14)',
+          studio: 'rgba(30, 18, 52, 0.18)'
+        };
+        ctx.fillStyle = stageTints[this.mapId] || 'rgba(15, 23, 42, 0.14)';
+        ctx.fillRect(0, 0, GRID.WIDTH, GRID.HEIGHT);
+      } else if (mapImg && mapImg.complete && mapImg.naturalWidth > 0) {
         ctx.drawImage(mapImg, 0, 0, GRID.WIDTH, GRID.HEIGHT);
       } else {
         for (let y = 0; y < GRID.ROWS; y++) {
@@ -2112,11 +2201,15 @@
       }
 
       if (this.showGrid || this.buildTowerType) {
-        ctx.strokeStyle = this.buildTowerType
-          ? 'rgba(255, 255, 255, 0.16)'
-          : this.mapId === 'studio'
-            ? 'rgba(255, 255, 255, 0.08)'
-            : 'rgba(255, 255, 255, 0.07)';
+        ctx.strokeStyle = hasCustomGround
+          ? this.buildTowerType
+            ? 'rgba(15, 23, 42, 0.24)'
+            : 'rgba(15, 23, 42, 0.12)'
+          : this.buildTowerType
+            ? 'rgba(255, 255, 255, 0.16)'
+            : this.mapId === 'studio'
+              ? 'rgba(255, 255, 255, 0.08)'
+              : 'rgba(255, 255, 255, 0.07)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let x = 0; x <= GRID.COLS; x++) {
