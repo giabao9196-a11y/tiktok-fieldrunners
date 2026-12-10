@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tiktok-fieldrunners-v5';
+const CACHE_NAME = 'tiktok-fieldrunners-v7';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -14,6 +14,7 @@ const APP_SHELL_ASSETS = [
   './src/game.js',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/maps/custom-ground.jpg',
   './assets/maps/grasslands.jpg',
   './assets/maps/crossroads.jpg',
   './assets/maps/studio.jpg',
