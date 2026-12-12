@@ -1,7 +1,7 @@
 {
   "name": "tiktok-fieldrunners",
   "productName": "TikTok Fieldrunners",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Game thủ thành xếp mê cung phong cách TikTok Live với bộ quà tặng nổi tiếng.",
   "main": "electron/main.js",
   "scripts": {
