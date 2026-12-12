@@ -4,13 +4,13 @@ Game thủ thành **Fieldrunners** (lưới mở tự do xếp mê cung — mazi
 
 ## Tải bản Windows Portable (.exe)
 
-- **Tải trực tiếp bản mới nhất (`TikTok-Fieldrunners-1.0.0-Portable.exe` — ~360 MB):**
-  👉 [Tải TikTok Fieldrunners Windows Portable (.exe)](https://github.com/giabao9196-a11y/tiktok-fieldrunners/releases/latest/download/TikTok-Fieldrunners-1.0.0-Portable.exe)
+- **Tải trực tiếp bản mới nhất (`TikTok-Fieldrunners-1.1.0-Portable.exe` — ~360 MB):**
+  👉 [Tải TikTok Fieldrunners Windows Portable (.exe)](https://github.com/giabao9196-a11y/tiktok-fieldrunners/releases/latest/download/TikTok-Fieldrunners-1.1.0-Portable.exe)
 - **Trang Releases (xem ghi chú phát hành & tệp đính kèm):**
   👉 [Xem GitHub Releases](https://github.com/giabao9196-a11y/tiktok-fieldrunners/releases/latest)
 
 **Cách chơi bản Portable:**
-1. Tải file `TikTok-Fieldrunners-1.0.0-Portable.exe` về máy — **không cần cài đặt** (không cần Node.js hay trình duyệt phụ trợ).
+1. Tải file `TikTok-Fieldrunners-1.1.0-Portable.exe` về máy — **không cần cài đặt** (không cần Node.js hay trình duyệt phụ trợ).
 2. Bấm đúp để mở game ngay (`F11` để bật/tắt toàn màn hình).
 3. *Lưu ý Windows SmartScreen:* Do file chưa ký chứng chỉ thương mại (unsigned), nếu Windows hiện cảnh báo bảo vệ, bấm **More info** → **Run anyway** để chạy.
 
@@ -57,4 +57,4 @@ npm start
 ```bash
 npm run build:win
 ```
-File `.exe` sau khi build nằm tại `dist/TikTok Fieldrunners 1.0.0.exe`.
+File `.exe` sau khi build nằm tại `dist/TikTok Fieldrunners 1.1.0.exe`.
