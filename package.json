@@ -1,16 +1,17 @@
 {
-  "name": "tiktok-fieldrunners",
-  "productName": "TikTok Fieldrunners",
-  "version": "1.0.0",
-  "description": "Game thủ thành xếp mê cung phong cách TikTok Live với bộ quà tặng nổi tiếng.",
+  "name": "live-gift-field-defense",
+  "productName": "Live Gift Field Defense",
+  "version": "1.1.0",
+  "description": "Game thủ thành xếp mê cung lưới mở phong cách Phòng Live.",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win portable --x64"
+    "build:win": "electron-builder --win portable --x64",
+    "build:nsis": "electron-builder --win nsis --x64"
   },
   "build": {
-    "appId": "com.tiktok.fieldrunners",
-    "productName": "TikTok Fieldrunners",
+    "appId": "com.giabao.livegiftdefense",
+    "productName": "Live Gift Field Defense",
     "compression": "store",
     "directories": {
       "output": "dist"
@@ -21,13 +22,16 @@
       "manifest.webmanifest",
       "sw.js",
       "src/**/*",
-      "assets/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "assets/icon-192.png",
+      "assets/icon-512.png",
+      "assets/icon.ico",
+      "assets/maps/**/*"
     ],
     "win": {
       "target": [
         {
-          "target": "portable",
+          "target": "nsis",
           "arch": [
             "x64"
           ]
@@ -35,6 +39,15 @@
       ],
       "icon": "assets/icon.ico",
       "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Live Gift Field Defense",
+      "artifactName": "Live-Gift-Field-Defense-Setup-${version}.exe"
     }
   },
   "devDependencies": {

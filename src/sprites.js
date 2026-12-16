@@ -8,11 +8,6 @@
     enemy: {}
   };
 
-  const defaultSprites = {
-    tower: {},
-    enemy: {}
-  };
-
   const spriteUpdateListeners = [];
 
   function onSpritesUpdated(cb) {
@@ -27,29 +22,6 @@
         spriteUpdateListeners[i]();
       } catch (_) {}
     }
-  }
-
-  function preloadDefaultSprites() {
-    if (typeof Image === 'undefined') return;
-    const towerIds = ['rose', 'icecream', 'fireworks', 'galaxy'];
-    const enemyIds = ['piggy', 'corgi', 'panda', 'sportscar', 'ufo', 'whale', 'lion', 'universe'];
-
-    towerIds.forEach((id) => {
-      defaultSprites.tower[id] = {};
-      [1, 2, 3].forEach((lvl) => {
-        const img = new Image();
-        img.onload = () => notifySpritesUpdated();
-        img.src = lvl === 1 ? `assets/gifts/${id}.webp` : `assets/gifts/${id}_lv${lvl}.webp`;
-        defaultSprites.tower[id][lvl] = img;
-      });
-    });
-
-    enemyIds.forEach((id) => {
-      const img = new Image();
-      img.onload = () => notifySpritesUpdated();
-      img.src = `assets/gifts/${id}.webp`;
-      defaultSprites.enemy[id] = img;
-    });
   }
 
   function loadSavedCustomSkins() {
@@ -88,12 +60,7 @@
     }
   }
 
-  preloadDefaultSprites();
   loadSavedCustomSkins();
-
-  function isImageReady(img) {
-    return !!(img && img.complete && img.naturalWidth > 0);
-  }
 
   function setCustomSkin(category, id, imageObj) {
     if (!customSkins[category]) return;
@@ -123,15 +90,6 @@
     const size = radius * 2;
     ctx.drawImage(img, -radius, -radius, size, size);
     ctx.restore();
-  }
-
-  function drawSpriteContained(ctx, img, maxSize) {
-    const iw = img.naturalWidth || img.width || maxSize;
-    const ih = img.naturalHeight || img.height || maxSize;
-    const scale = Math.min(maxSize / iw, maxSize / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
   }
 
   function drawOctagonPath(ctx, r) {
@@ -313,48 +271,22 @@
       }
     }
 
-    // Rotating evolving barrels (1 -> 2 -> 3 barrels)
-    ctx.save();
-    ctx.rotate(angle || 0);
-    if (rec > 0) ctx.translate(-rec * 3, 0);
-    drawEvolvedBarrels(ctx, type, lvl, accent, rec, isIcon);
-    ctx.restore();
-
-    // Custom image override for tower
+    // Custom image override for tower (uses evolving barrels around custom sprite)
     const customImg = customSkins.tower[type];
     if (customImg) {
+      ctx.save();
+      ctx.rotate(angle || 0);
+      if (rec > 0) ctx.translate(-rec * 3, 0);
+      drawEvolvedBarrels(ctx, type, lvl, accent, rec, isIcon);
+      ctx.restore();
+
       drawCustomImage(ctx, customImg, 14.5, 0);
       if (!isIcon) drawLevelStars(ctx, lvl);
       ctx.restore();
       return;
     }
 
-    // Official level-specific TikTok gift sprite
-    const spriteGroup = defaultSprites.tower[type];
-    const defaultImg =
-      spriteGroup && (isImageReady(spriteGroup[lvl]) ? spriteGroup[lvl] : spriteGroup[1]);
-    if (isImageReady(defaultImg)) {
-      const rx = -Math.cos(angle || 0) * rec * 2.6;
-      const ry = -Math.sin(angle || 0) * rec * 2.6;
-      const maxSize = isIcon ? (lvl === 1 ? 28 : lvl === 2 ? 32 : 34) : lvl === 1 ? 27 : lvl === 2 ? 31 : 35;
-      ctx.save();
-      ctx.translate(rx, ry);
-      if (!isIcon) {
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.56)';
-        ctx.shadowBlur = 4;
-        ctx.shadowOffsetY = 2;
-      }
-      drawSpriteContained(ctx, defaultImg, maxSize);
-      ctx.restore();
-
-      if (!isIcon) {
-        drawLevelStars(ctx, lvl);
-      }
-      ctx.restore();
-      return;
-    }
-
-    // Rotating turret part (procedural fallback)
+    // Rotating procedural turret part (always renders self-contained evolving barrels/turret)
     ctx.save();
     ctx.rotate(angle || 0);
     if (rec > 0) {
@@ -505,7 +437,7 @@
       }
     }
 
-    // Cherry / TikTok topping
+    // Cherry / Neon berry topping
     ctx.fillStyle = '#FE2C55';
     ctx.beginPath();
     ctx.arc(1, 0, 3.2, 0, Math.PI * 2);
@@ -561,7 +493,7 @@
   }
 
   function drawGalaxyTurret(ctx, lvl, t, aimAngle) {
-    // Swirling TikTok ring-light / galaxy rings
+    // Swirling Neon ring-light / galaxy rings
     ctx.save();
     ctx.rotate(t * 1.4);
     ctx.strokeStyle = '#25F4EE';
@@ -650,65 +582,6 @@
         ctx.arc(0, 0, def.radius + 1, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.restore();
-      return;
-    }
-
-    // Official TikTok gift sprite
-    const defaultImg = defaultSprites.enemy[type];
-    if (isImageReady(defaultImg)) {
-      if (type === 'lion' && !isIcon) {
-        ctx.save();
-        ctx.strokeStyle = '#FFD166';
-        ctx.globalAlpha = 0.4 + Math.sin(t * 5) * 0.2;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, def.radius + 3, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      } else if (type === 'universe' && !isIcon) {
-        ctx.save();
-        const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, def.radius + 7);
-        glow.addColorStop(0, 'rgba(182, 109, 255, 0.55)');
-        glow.addColorStop(0.65, 'rgba(37, 244, 238, 0.22)');
-        glow.addColorStop(1, 'rgba(254, 44, 85, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(0, 0, def.radius + 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      const spriteSize = isIcon
-        ? 40
-        : def.isBoss
-          ? def.radius * 2.4
-          : def.radius * 2.25;
-
-      ctx.save();
-      if (!isIcon && Math.cos(angle) < -0.25) {
-        ctx.scale(-1, 1);
-      }
-      drawSpriteContained(ctx, defaultImg, spriteSize);
-      ctx.restore();
-
-      if (slowed) {
-        ctx.strokeStyle = 'rgba(37, 244, 238, 0.85)';
-        ctx.fillStyle = 'rgba(37, 244, 238, 0.16)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, def.radius + 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      if (hitFlash) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-        ctx.beginPath();
-        ctx.arc(0, 0, def.radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
       ctx.restore();
       return;
     }
@@ -952,7 +825,7 @@
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // TikTok neon cyan racing stripe
+    // Neon cyan racing stripe
     ctx.fillStyle = '#25F4EE';
     ctx.fillRect(-16, -2.2, 33, 4.4);
 
@@ -1157,7 +1030,7 @@
     ctx.arc(0, 0, 28, 0, Math.PI * 2);
     ctx.fill();
 
-    // Swirling TikTok Universe rings
+    // Swirling cosmic orbit rings
     ctx.save();
     ctx.rotate(t * 1.8);
     ctx.strokeStyle = '#25F4EE';
@@ -1172,7 +1045,7 @@
     ctx.stroke();
     ctx.restore();
 
-    // Core TikTok planet
+    // Core Neon planet
     const planetGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, 14);
     planetGrad.addColorStop(0, '#ffffff');
     planetGrad.addColorStop(0.35, '#9d4edd');
@@ -1182,17 +1055,22 @@
     ctx.arc(0, 0, 13.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Stylized TikTok music note motif on planet
-    ctx.strokeStyle = '#25F4EE';
-    ctx.lineWidth = 2.4;
+    // Radiant 4-point cosmic star emblem on planet
+    ctx.save();
+    ctx.fillStyle = '#25F4EE';
     ctx.beginPath();
-    ctx.arc(-1.5, 3, 3.6, 0.5, Math.PI * 2);
-    ctx.stroke();
+    ctx.moveTo(0, -8);
+    ctx.quadraticCurveTo(1.8, -1.8, 8, 0);
+    ctx.quadraticCurveTo(1.8, 1.8, 0, 8);
+    ctx.quadraticCurveTo(-1.8, 1.8, -8, 0);
+    ctx.quadraticCurveTo(-1.8, -1.8, 0, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.moveTo(2, 3);
-    ctx.lineTo(2, -6);
-    ctx.quadraticCurveTo(5.5, -5.5, 7, -3);
-    ctx.stroke();
+    ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
     // Orbiting sparkles
     for (let i = 0; i < 4; i++) {
@@ -1222,15 +1100,9 @@
       drawTower(ctx, id, 0, 0, level || 1, -Math.PI / 5, 0, 0.8, true);
     } else if (category === 'enemy') {
       const def = TFR.ENEMIES[id];
-      const defaultImg = defaultSprites.enemy[id];
-      const customImg = customSkins.enemy[id];
-      if (!customImg && isImageReady(defaultImg)) {
-        drawEnemy(ctx, id, 0.8, true);
-      } else {
-        const fitScale = def && def.radius > 19 ? 18 / def.radius : 1;
-        ctx.scale(fitScale, fitScale);
-        drawEnemy(ctx, id, 0.8, true);
-      }
+      const fitScale = def && def.radius > 19 ? 18 / def.radius : 1;
+      ctx.scale(fitScale, fitScale);
+      drawEnemy(ctx, id, 0.8, true);
     }
     ctx.restore();
   }

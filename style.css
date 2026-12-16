@@ -617,7 +617,7 @@ body {
   gap: 10px;
 }
 
-/* ==================== BOTTOM FIELDRUNNERS DOCK ==================== */
+/* ==================== BOTTOM TACTICAL DOCK ==================== */
 .bottom-hud {
   display: grid;
   grid-template-columns: minmax(0, 2.08fr) minmax(0, 1.24fr) minmax(0, 0.78fr);
@@ -1123,7 +1123,8 @@ body {
   box-shadow: 0 0 24px rgba(255, 209, 102, 0.42);
 }
 
-.story-portrait-frame img {
+.story-portrait-frame img,
+.story-portrait-frame canvas {
   width: 96px;
   height: 96px;
   object-fit: contain;

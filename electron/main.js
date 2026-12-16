@@ -9,7 +9,7 @@ function createMainWindow() {
     height: 788,
     minWidth: 1120,
     minHeight: 680,
-    title: 'TikTok Fieldrunners — Quà Live Tower Defense',
+    title: 'Live Gift Field Defense — Thủ Thành Xếp Mê Cung',
     backgroundColor: '#0b0d14',
     autoHideMenuBar: true,
     icon: path.join(__dirname, '..', 'assets', 'icon.ico'),

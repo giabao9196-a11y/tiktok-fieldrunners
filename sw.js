@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tiktok-fieldrunners-v5';
+const CACHE_NAME = 'live-gift-defense-v1';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -16,27 +16,7 @@ const APP_SHELL_ASSETS = [
   './assets/icon-512.png',
   './assets/maps/grasslands.jpg',
   './assets/maps/crossroads.jpg',
-  './assets/maps/studio.jpg',
-  './assets/gifts/rose.webp',
-  './assets/gifts/rose_lv2.webp',
-  './assets/gifts/rose_lv3.webp',
-  './assets/gifts/icecream.webp',
-  './assets/gifts/icecream_lv2.webp',
-  './assets/gifts/icecream_lv3.webp',
-  './assets/gifts/fireworks.webp',
-  './assets/gifts/fireworks_lv2.webp',
-  './assets/gifts/fireworks_lv3.webp',
-  './assets/gifts/galaxy.webp',
-  './assets/gifts/galaxy_lv2.webp',
-  './assets/gifts/galaxy_lv3.webp',
-  './assets/gifts/piggy.webp',
-  './assets/gifts/corgi.webp',
-  './assets/gifts/panda.webp',
-  './assets/gifts/sportscar.webp',
-  './assets/gifts/ufo.webp',
-  './assets/gifts/whale.webp',
-  './assets/gifts/lion.webp',
-  './assets/gifts/universe.webp'
+  './assets/maps/studio.jpg'
 ];
 
 self.addEventListener('install', (event) => {

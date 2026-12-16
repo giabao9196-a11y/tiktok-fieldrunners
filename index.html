@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0d14" />
-  <title>TikTok Fieldrunners — Quà Live Tower Defense</title>
+  <title>Live Gift Field Defense — Thủ Thành Xếp Mê Cung</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <link rel="stylesheet" href="style.css" />
@@ -17,8 +17,8 @@
         <div class="brand">
           <img class="brand-emblem" src="assets/icon-192.png" alt="" width="30" height="30" />
           <div class="brand-text">
-            <h1>TikTok Fieldrunners</h1>
-            <span class="brand-tag">FIELDRUNNERS × LIVE</span>
+            <h1>Live Gift Field Defense</h1>
+            <span class="brand-tag">OPEN-GRID TOWER DEFENSE</span>
           </div>
         </div>
 
@@ -32,7 +32,7 @@
         </div>
 
         <div class="stats-group">
-          <div class="stat-pill coins" title="Xu TikTok để xây và nâng cấp trụ">
+          <div class="stat-pill coins" title="Xu Live để xây và nâng cấp trụ">
             <span class="stat-ico coin-ico" aria-hidden="true">●</span>
             <span class="stat-label">Xu</span>
             <strong id="statCoins">100</strong>
@@ -75,7 +75,7 @@
         <!-- Toast feedback -->
         <div id="toastBanner" class="toast-banner hidden" role="status"></div>
 
-        <!-- TikTok Live Boss Gift Banner -->
+        <!-- Live Boss Gift Banner -->
         <div id="giftBanner" class="gift-banner hidden">
           <canvas id="giftBannerIcon" width="46" height="46"></canvas>
           <div class="gift-banner-text">
@@ -88,15 +88,15 @@
         <div id="startOverlay" class="overlay">
           <div class="overlay-card start-card">
             <div class="title-hero">
-              <img src="assets/icon-192.png" alt="TikTok Fieldrunners" class="title-emblem" width="54" height="54" />
+              <img src="assets/icon-192.png" alt="Live Gift Field Defense" class="title-emblem" width="54" height="54" />
               <div class="title-hero-text">
-                <div class="overlay-badge">TIKTOK LIVE × FIELDRUNNERS</div>
+                <div class="overlay-badge">LIVE GIFT × MAZE DEFENSE</div>
                 <h2>Bảo vệ Phòng Live của Bạn!</h2>
               </div>
             </div>
             <p class="overlay-desc">
-              Đặt trụ quà TikTok lên chiến trường để <strong>tự xếp mê cung</strong> kéo dài đường đi của Heo Hồng,
-              Chó Corgi, Gấu Trúc, Siêu Xe và Boss Sư Tử. Quân bay (UFO, Cá Voi, TikTok Universe) bay thẳng xuyên mê cung!
+              Đặt trụ quà Live lên chiến trường để <strong>tự xếp mê cung</strong> kéo dài đường đi của Heo Hồng,
+              Chó Corgi, Gấu Trúc, Siêu Xe và Boss Sư Tử. Quân bay (UFO, Cá Voi, Vũ Trụ Neon) bay thẳng xuyên mê cung!
             </p>
 
             <div class="start-section-label">Chọn Chiến Trường</div>
@@ -132,7 +132,7 @@
               </button>
               <button type="button" class="diff-pill active" data-diff="normal">
                 <strong>Thường</strong>
-                <span>100 Xu • 20 Tim • Chuẩn FR</span>
+                <span>100 Xu • 20 Tim • Chuẩn Mê Cung</span>
               </button>
               <button type="button" class="diff-pill" data-diff="hard">
                 <strong>Khó</strong>
@@ -169,7 +169,7 @@
 
             <div class="story-body">
               <div id="storyPortraitFrame" class="story-portrait-frame ally">
-                <img id="storyPortraitImg" src="assets/gifts/rose.webp" alt="" />
+                <canvas id="storyPortraitCanvas" width="96" height="96" aria-label="Chân dung nhân vật"></canvas>
               </div>
               <div class="story-dialogue-box">
                 <div class="story-speaker-row">
@@ -212,7 +212,7 @@
     <!-- BOTTOM TACTICAL GAME DOCK -->
     <footer class="bottom-hud">
       <section class="hud-panel build-panel">
-        <div class="panel-heading">Kho Trụ Quà TikTok <small>(Phím 1–4)</small></div>
+        <div class="panel-heading">Kho Trụ Quà Live <small>(Phím 1–4)</small></div>
         <div id="towerCards" class="tower-cards"></div>
       </section>
 
@@ -250,7 +250,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3>Tuỳ chỉnh Ảnh Nhân vật &amp; Trụ TikTok</h3>
+          <h3>Tuỳ chỉnh Ảnh Nhân vật &amp; Trụ</h3>
           <p>Tải ảnh PNG/JPG của bạn lên — game tự động lưu lại cho các lần chơi sau.</p>
         </div>
         <div class="modal-header-actions">

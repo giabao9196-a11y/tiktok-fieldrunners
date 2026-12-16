@@ -1,33 +1,34 @@
-# TikTok Fieldrunners — Quà Live Tower Defense
+# Live Gift Field Defense — Thủ Thành Xếp Mê Cung
 
-Game thủ thành **Fieldrunners** (lưới mở tự do xếp mê cung — mazing) kết hợp chủ đề **quà tặng TikTok Live**, hỗ trợ chạy trực tiếp trên trình duyệt (PWA offline) và đóng gói thành ứng dụng Windows desktop (Electron).
+Game thủ thành lưới mở tự do xếp mê cung (open-grid mazing) phong cách **Phòng Live** với đồ họa Canvas 2D tự vẽ hoàn toàn nguyên bản, hỗ trợ chạy trực tiếp trên trình duyệt (PWA offline) và đóng gói thành ứng dụng Windows desktop (Electron).
 
-## Tải bản Windows Portable (.exe)
+## Tải bản Cài đặt Windows (`Live-Gift-Field-Defense-Setup-1.1.0.exe`)
 
-- **Tải trực tiếp bản mới nhất (`TikTok-Fieldrunners-1.0.0-Portable.exe` — ~360 MB):**
-  👉 [Tải TikTok Fieldrunners Windows Portable (.exe)](https://github.com/giabao9196-a11y/tiktok-fieldrunners/releases/latest/download/TikTok-Fieldrunners-1.0.0-Portable.exe)
+- **Tải trực tiếp bộ cài đặt Windows (`Live-Gift-Field-Defense-Setup-1.1.0.exe`):**
+  👉 [Tải Live Gift Field Defense Installer (.exe)](https://github.com/giabao9196-a11y/tiktok-fieldrunners/releases/download/v1.1.0/Live-Gift-Field-Defense-Setup-1.1.0.exe)
 - **Trang Releases (xem ghi chú phát hành & tệp đính kèm):**
   👉 [Xem GitHub Releases](https://github.com/giabao9196-a11y/tiktok-fieldrunners/releases/latest)
+- **Chính sách quyền riêng tư:** [PRIVACY.md](./PRIVACY.md)
 
-**Cách chơi bản Portable:**
-1. Tải file `TikTok-Fieldrunners-1.0.0-Portable.exe` về máy — **không cần cài đặt** (không cần Node.js hay trình duyệt phụ trợ).
-2. Bấm đúp để mở game ngay (`F11` để bật/tắt toàn màn hình).
+**Cách cài đặt & chơi:**
+1. Tải file `Live-Gift-Field-Defense-Setup-1.1.0.exe` về máy và bấm đúp để cài đặt (hỗ trợ cài đặt im lặng qua dòng lệnh với cờ `/S`).
+2. Mở ứng dụng từ Desktop hoặc Start Menu (`F11` để bật/tắt toàn màn hình).
 3. *Lưu ý Windows SmartScreen:* Do file chưa ký chứng chỉ thương mại (unsigned), nếu Windows hiện cảnh báo bảo vệ, bấm **More info** → **Run anyway** để chạy.
 
 ## Tính năng nổi bật
 
-- **Cơ chế chuẩn Fieldrunners:** Đặt trụ tự do trên lưới `18×11` để kéo dài đường đi; thuật toán tìm đường BFS cập nhật đường chạy theo thời gian thực và tự động chặn thao tác bịt kín lối đi hay nhốt kín quân địch.
-- **3 Chiến trường phong cách Fieldrunners:**
+- **Cơ chế xếp mê cung lưới mở:** Đặt trụ tự do trên lưới `18×11` để kéo dài đường đi; thuật toán tìm đường BFS cập nhật đường chạy theo thời gian thực và tự động chặn thao tác bịt kín lối đi hay nhốt kín quân địch.
+- **3 Chiến trường độc đáo:**
   - **Sân Cỏ Cổ Điển:** Thảo nguyên 1 làn chính, tự do xếp mê cung ngoằn ngoèo.
   - **Ngã Tư Live:** Sa mạc 2 làn giao nhau (ngang + dọc).
   - **Sân Khấu PK:** Đấu trường festival 2 làn song song kèm 6 tường `PK` cố định.
-- **4 Trụ quà TikTok tiến hoá 3 cấp (1 → 2 → 3 nòng xoay + đổi quà & bệ 3D):**
+- **4 Trụ quà Live tiến hoá 3 cấp (1 → 2 → 3 nòng xoay + bệ 3D):**
   - **Hoa Hồng** → *Bó Hoa Hồng* → *Gấu Hoa Hồng* (bắn nhanh, chỉ bộ)
   - **Kem Ốc Quế** → *Kem Tuyết* → *Bông Tuyết Băng* (làm chậm, cấp 3 nổ lan băng)
   - **Pháo Hoa** → *Tên Lửa Pháo Hoa* → *Pháo Hoa Dubai* (nổ lan AoE, bắn Bộ + Bay)
   - **Ngân Hà** → *Liên Sao Interstellar* → *Siêu Vũ Trụ+* (giật sét sát thương cao, cấp 3 sét lan)
-- **8 Chủng quân & Boss quà TikTok nổi tiếng:** `Heo Hồng`, `Chó Corgi`, `Gấu Trúc`, `Siêu Xe`, `Đĩa Bay UFO` (bay thẳng xuyên mê cung), `Cá Voi Bay` (bay hạng nặng), `Sư Tử` (Boss Wave 10, 20), `TikTok Universe` (Mega Boss Wave 30).
-- **3 Độ khó & Hệ thống hoàn chỉnh:** `Dễ` / `Thường` / `Khó`, **cốt truyện dẫn nhập theo từng màn chơi**, 30 wave thiết kế sẵn + chế độ **Vô tận**, đổi mục tiêu từng trụ (`Gần đích` / `Máu cao` / `Máu thấp`), tự động gọi wave, nhạc nền Synth Live + SFX, lưu kỷ lục & lịch sử đấu, và **Tuỳ chỉnh Ảnh** tự thay hình PNG/JPG cho từng nhân vật hoặc trụ.
+- **8 Chủng quân & Boss đa dạng:** `Heo Hồng`, `Chó Corgi`, `Gấu Trúc`, `Siêu Xe`, `Đĩa Bay UFO` (bay thẳng xuyên mê cung), `Cá Voi Bay` (bay hạng nặng), `Sư Tử` (Boss Wave 10, 20), `Vũ Trụ Neon` (Mega Boss Wave 30).
+- **3 Độ khó & Hệ thống hoàn chỉnh:** `Dễ` / `Thường` / `Khó`, **cốt truyện dẫn nhập theo từng màn chơi**, 30 wave thiết kế sẵn + chế độ **Vô tận**, đổi mục tiêu từng trụ (`Gần đích` / `Máu cao` / `Máu thấp`), tự động gọi wave, nhạc nền Synth Live + SFX, lưu kỷ lục & lịch sử đấu cục bộ, và **Tuỳ chỉnh Ảnh** tự thay hình PNG/JPG cho từng nhân vật hoặc trụ.
 
 ## Phím tắt trong trận
 
@@ -53,8 +54,8 @@ npm install
 npm start
 ```
 
-### 3. Đóng gói file Windows Portable (`.exe`)
+### 3. Đóng gói bộ cài đặt Windows NSIS (`.exe`)
 ```bash
-npm run build:win
+npm run build:nsis
 ```
-File `.exe` sau khi build nằm tại `dist/TikTok Fieldrunners 1.0.0.exe`.
+File cài đặt sau khi build nằm tại `dist/Live-Gift-Field-Defense-Setup-1.1.0.exe`.

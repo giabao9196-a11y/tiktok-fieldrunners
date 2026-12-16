@@ -1,7 +1,7 @@
 {
-  "name": "TikTok Fieldrunners",
-  "short_name": "TikTok FR",
-  "description": "Game thủ thành xếp mê cung phong cách TikTok Live với bộ quà tặng nổi tiếng.",
+  "name": "Live Gift Field Defense",
+  "short_name": "Live Gift TD",
+  "description": "Game thủ thành xếp mê cung lưới mở phong cách Phòng Live với đồ họa tự vẽ.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

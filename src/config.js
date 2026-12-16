@@ -37,7 +37,7 @@
       hpMult: 1.0,
       speedMult: 1.0,
       scoreMult: 1.0,
-      desc: '100 Xu • 20 Tim • Chuẩn Fieldrunners'
+      desc: '100 Xu • 20 Tim • Cân bằng chuẩn'
     },
     hard: {
       id: 'hard',
@@ -445,12 +445,12 @@
     },
     universe: {
       id: 'universe',
-      name: 'TikTok Universe',
+      name: 'Vũ Trụ Neon',
       giftCost: '44,999 Xu',
       role: 'Mega Boss Bay',
       flying: true,
       isBoss: true,
-      bannerTitle: 'TIKTOK UNIVERSE ĐỔ BỘ!',
+      bannerTitle: 'VŨ TRỤ NEON ĐỔ BỘ!',
       bannerSub: 'Siêu phẩm 44,999 Xu • Mega Boss Bay',
       hp: 3200,
       speed: 48,
@@ -473,7 +473,7 @@
     'universe'
   ];
 
-  // 30 handcrafted waves introducing each TikTok gift progressively
+  // 30 handcrafted waves introducing each gift unit progressively
   const WAVES = [
     // 1 - 5: Ground basics
     { groups: [{ type: 'piggy', count: 8, interval: 0.9 }] },
@@ -535,7 +535,7 @@
     { groups: [{ type: 'corgi', count: 32, interval: 0.28 }, { type: 'whale', count: 12, interval: 0.95 }] },
     { groups: [{ type: 'sportscar', count: 16, interval: 0.75 }, { type: 'lion', count: 2, interval: 2.2 }, { type: 'ufo', count: 14, interval: 0.55 }] },
 
-    // 30: Grand Finale - TikTok Universe Mega Boss
+    // 30: Grand Finale - Neon Universe Mega Boss
     {
       bossBanner: 'universe',
       groups: [

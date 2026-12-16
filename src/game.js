@@ -190,7 +190,7 @@
         storyChapterTitle: document.getElementById('storyChapterTitle'),
         storyDots: document.getElementById('storyDots'),
         storyPortraitFrame: document.getElementById('storyPortraitFrame'),
-        storyPortraitImg: document.getElementById('storyPortraitImg'),
+        storyPortraitCanvas: document.getElementById('storyPortraitCanvas'),
         storySpeaker: document.getElementById('storySpeaker'),
         storyRole: document.getElementById('storyRole'),
         storyText: document.getElementById('storyText'),
@@ -329,7 +329,7 @@
         this.refreshTowerCardIcons();
         this.updateInspector();
         this.updateWavePreview();
-        this.showToast('Đã khôi phục toàn bộ hình ảnh TikTok mặc định!');
+        this.showToast('Đã khôi phục toàn bộ đồ họa mặc định!');
       });
 
       // Settings modal
@@ -625,8 +625,15 @@
       }
 
       this.dom.storyPortraitFrame.className = `story-portrait-frame ${slide.side || 'ally'}`;
-      this.dom.storyPortraitImg.src = slide.portrait;
-      this.dom.storyPortraitImg.alt = slide.speaker;
+      if (this.dom.storyPortraitCanvas) {
+        this.dom.storyPortraitCanvas.setAttribute('aria-label', slide.speaker || 'Chân dung nhân vật');
+        Sprites.drawEntityIcon(
+          this.dom.storyPortraitCanvas,
+          slide.portraitCategory || 'tower',
+          slide.portraitId || 'rose',
+          slide.portraitLevel || 1
+        );
+      }
       this.dom.storySpeaker.textContent = slide.speaker;
       this.dom.storyRole.textContent = slide.role;
       this.dom.storyRole.className = `story-role-pill ${slide.side || 'ally'}`;
