@@ -3,18 +3,21 @@
   "productName": "Live Gift Field Defense",
   "version": "1.1.0",
   "description": "Game thủ thành xếp mê cung lưới mở phong cách Phòng Live.",
+  "author": "giabaonguyen",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
     "build:win": "electron-builder --win portable --x64",
-    "build:nsis": "electron-builder --win nsis --x64"
+    "build:nsis": "electron-builder --win nsis --x64",
+    "build:appx": "electron-builder --win appx --x64"
   },
   "build": {
     "appId": "com.giabao.livegiftdefense",
     "productName": "Live Gift Field Defense",
-    "compression": "store",
+    "compression": "normal",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
     },
     "files": [
       "index.html",
@@ -48,6 +51,19 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Live Gift Field Defense",
       "artifactName": "Live-Gift-Field-Defense-Setup-${version}.exe"
+    },
+    "appx": {
+      "applicationId": "LiveGiftFieldDefense",
+      "identityName": "giabaonguyen.LiveGiftFieldDefense",
+      "publisher": "CN=7ABB0CBD-E422-4D15-877D-95644C0E9E8A",
+      "publisherDisplayName": "giabaonguyen",
+      "displayName": "Live Gift Field Defense",
+      "backgroundColor": "#0b0d14",
+      "languages": [
+        "vi-VN",
+        "en-US"
+      ],
+      "artifactName": "Live-Gift-Field-Defense-${version}.appx"
     }
   },
   "devDependencies": {
