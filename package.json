@@ -1,7 +1,7 @@
 {
   "name": "live-gift-field-defense",
   "productName": "Live Gift Field Defense",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Game thủ thành xếp mê cung lưới mở phong cách Phòng Live.",
   "author": "giabaonguyen",
   "main": "electron/main.js",
@@ -30,6 +30,9 @@
       "assets/icon-512.png",
       "assets/icon.ico",
       "assets/maps/**/*"
+    ],
+    "asarUnpack": [
+      "electron/store-helper.exe"
     ],
     "win": {
       "target": [

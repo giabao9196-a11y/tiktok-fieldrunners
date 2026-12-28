@@ -19,13 +19,23 @@
   }
 
   /**
-   * Computes a BFS distance field from all exitTiles.
-   * Returns a 2D array dist[y][x] where Infinity means unreachable/blocked.
+   * Computes a BFS distance field from all exitTiles, supporting optional teleport portals.
    */
-  function computeFlowField(cols, rows, blockedSet, exitTiles) {
+  function computeFlowField(cols, rows, blockedSet, exitTiles, portals) {
     const dist = Array.from({ length: rows }, () => new Array(cols).fill(Infinity));
     const queueX = [];
     const queueY = [];
+
+    const portalByTo = {};
+    if (Array.isArray(portals)) {
+      for (let p = 0; p < portals.length; p++) {
+        const pt = portals[p];
+        if (!pt || !pt.from || !pt.to) continue;
+        const tk = tileKey(pt.to.x, pt.to.y);
+        if (!portalByTo[tk]) portalByTo[tk] = [];
+        portalByTo[tk].push(pt);
+      }
+    }
 
     for (let i = 0; i < exitTiles.length; i++) {
       const ex = exitTiles[i];
@@ -45,6 +55,7 @@
       head++;
       const nextDist = dist[cy][cx] + 1;
 
+      // Standard 4-neighbor expansion
       for (let d = 0; d < 4; d++) {
         const nx = cx + DIRS[d].dx;
         const ny = cy + DIRS[d].dy;
@@ -56,6 +67,22 @@
           queueY.push(ny);
         }
       }
+
+      // Reverse portal expansion: stepping from portal.from jumps to portal.to at cost 1
+      const incoming = portalByTo[tileKey(cx, cy)];
+      if (incoming) {
+        for (let i = 0; i < incoming.length; i++) {
+          const fx = incoming[i].from.x;
+          const fy = incoming[i].from.y;
+          if (!inBounds(cols, rows, fx, fy)) continue;
+          if (blockedSet && blockedSet.has(tileKey(fx, fy))) continue;
+          if (dist[fy][fx] > nextDist) {
+            dist[fy][fx] = nextDist;
+            queueX.push(fx);
+            queueY.push(fy);
+          }
+        }
+      }
     }
 
     return dist;
@@ -65,7 +92,7 @@
     const fields = {};
     for (let i = 0; i < map.routes.length; i++) {
       const route = map.routes[i];
-      fields[route.id] = computeFlowField(cols, rows, blockedSet, route.exits);
+      fields[route.id] = computeFlowField(cols, rows, blockedSet, route.exits, map.portals);
     }
     return fields;
   }
@@ -78,8 +105,20 @@
     return false;
   }
 
+  function isPortalTile(map, gx, gy) {
+    if (!map.portals) return false;
+    for (let i = 0; i < map.portals.length; i++) {
+      const p = map.portals[i];
+      if ((p.from && p.from.x === gx && p.from.y === gy) || (p.to && p.to.x === gx && p.to.y === gy)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function isReservedTile(map, gx, gy) {
     if (isObstacleTile(map, gx, gy)) return true;
+    if (isPortalTile(map, gx, gy)) return true;
     for (let i = 0; i < map.routes.length; i++) {
       const route = map.routes[i];
       for (let s = 0; s < route.spawns.length; s++) {
@@ -92,21 +131,15 @@
     return false;
   }
 
-  /**
-   * Checks whether placing a tower at (gx, gy) is legal:
-   * - Inside grid
-   * - Not a spawn, exit, or fixed obstacle tile
-   * - Not already occupied
-   * - No active ground enemy currently standing in tile (gx, gy)
-   * - Every route's spawn tiles still reach their exit
-   * - Every active ground enemy can still reach its route's exit
-   */
   function canPlaceTower(map, cols, rows, blockedSet, gx, gy, activeGroundEnemies, tileSize) {
     if (!inBounds(cols, rows, gx, gy)) {
       return { ok: false, reason: 'Ngoài phạm vi bản đồ!' };
     }
     if (isObstacleTile(map, gx, gy)) {
       return { ok: false, reason: 'Không thể đặt trụ lên vật cản sân khấu!' };
+    }
+    if (isPortalTile(map, gx, gy)) {
+      return { ok: false, reason: 'Không thể đặt trụ lên cổng dịch chuyển!' };
     }
     if (isReservedTile(map, gx, gy)) {
       return { ok: false, reason: 'Không thể đặt trụ lên cổng ra/vào!' };
@@ -133,7 +166,6 @@
 
     const testFields = computeAllFlowFields(map, cols, rows, testBlocked);
 
-    // Check all route spawns still have a valid path to exit
     for (let r = 0; r < map.routes.length; r++) {
       const route = map.routes[r];
       const field = testFields[route.id];
@@ -145,7 +177,6 @@
       }
     }
 
-    // Check no active ground enemy becomes trapped
     if (activeGroundEnemies && activeGroundEnemies.length > 0) {
       for (let i = 0; i < activeGroundEnemies.length; i++) {
         const enemy = activeGroundEnemies[i];
@@ -162,14 +193,30 @@
     return { ok: true, fields: testFields };
   }
 
-  /**
-   * Picks the best next neighbor tile from (gx, gy) on a flow field.
-   * Tie-breaks gently toward continuing previous direction or moving toward exits' centroid.
-   */
-  function getNextStepTile(flowField, cols, rows, gx, gy, prevDir, exitTiles) {
+  function getNextStepTile(flowField, cols, rows, gx, gy, prevDir, exitTiles, portals) {
     if (!inBounds(cols, rows, gx, gy)) return null;
     const currentDist = flowField[gy][gx];
     if (!Number.isFinite(currentDist) || currentDist === 0) return null;
+
+    // Check teleport portal shortcut if standing on portal.from
+    if (Array.isArray(portals)) {
+      for (let i = 0; i < portals.length; i++) {
+        const pt = portals[i];
+        if (pt && pt.from && pt.to && pt.from.x === gx && pt.from.y === gy) {
+          if (inBounds(cols, rows, pt.to.x, pt.to.y) && flowField[pt.to.y][pt.to.x] < currentDist) {
+            return {
+              x: pt.to.x,
+              y: pt.to.y,
+              dx: 0,
+              dy: 0,
+              teleport: true,
+              portalId: pt.id || 'A',
+              portalColor: pt.color || '#25F4EE'
+            };
+          }
+        }
+      }
+    }
 
     let exitCx = 0;
     let exitCy = 0;
@@ -192,7 +239,6 @@
       const nd = flowField[ny][nx];
       if (!Number.isFinite(nd) || nd >= currentDist) continue;
 
-      // Primary metric is distance; small tie-breaker keeps paths natural and avoids zigzagging
       let tieScore = nd * 100;
       if (prevDir && prevDir.dx === DIRS[d].dx && prevDir.dy === DIRS[d].dy) {
         tieScore -= 2;
@@ -210,10 +256,7 @@
     return bestTile;
   }
 
-  /**
-   * Traces a full preview path from startTile to any exit tile for canvas rendering.
-   */
-  function tracePreviewPath(flowField, cols, rows, startTile, exitTiles) {
+  function tracePreviewPath(flowField, cols, rows, startTile, exitTiles, portals) {
     const path = [];
     if (!startTile || !inBounds(cols, rows, startTile.x, startTile.y)) return path;
     if (!Number.isFinite(flowField[startTile.y][startTile.x])) return path;
@@ -221,20 +264,20 @@
     let cur = { x: startTile.x, y: startTile.y };
     let prevDir = null;
     const visited = new Set();
-    const maxSteps = cols * rows + 2;
+    const maxSteps = cols * rows + 4;
 
     for (let step = 0; step < maxSteps; step++) {
-      path.push({ x: cur.x, y: cur.y });
+      path.push({ x: cur.x, y: cur.y, teleport: !!cur.teleport });
       if (flowField[cur.y][cur.x] === 0) break;
 
       const k = tileKey(cur.x, cur.y);
       if (visited.has(k)) break;
       visited.add(k);
 
-      const next = getNextStepTile(flowField, cols, rows, cur.x, cur.y, prevDir, exitTiles);
+      const next = getNextStepTile(flowField, cols, rows, cur.x, cur.y, prevDir, exitTiles, portals);
       if (!next) break;
-      prevDir = { dx: next.dx, dy: next.dy };
-      cur = { x: next.x, y: next.y };
+      prevDir = next.teleport ? null : { dx: next.dx, dy: next.dy };
+      cur = { x: next.x, y: next.y, teleport: !!next.teleport };
     }
 
     return path;
@@ -246,6 +289,7 @@
     computeFlowField,
     computeAllFlowFields,
     isObstacleTile,
+    isPortalTile,
     isReservedTile,
     canPlaceTower,
     getNextStepTile,

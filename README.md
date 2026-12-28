@@ -29,6 +29,11 @@ Game thủ thành lưới mở tự do xếp mê cung (open-grid mazing) phong c
   - **Ngân Hà** → *Liên Sao Interstellar* → *Siêu Vũ Trụ+* (giật sét sát thương cao, cấp 3 sét lan)
 - **8 Chủng quân & Boss đa dạng:** `Heo Hồng`, `Chó Corgi`, `Gấu Trúc`, `Siêu Xe`, `Đĩa Bay UFO` (bay thẳng xuyên mê cung), `Cá Voi Bay` (bay hạng nặng), `Sư Tử` (Boss Wave 10, 20), `Vũ Trụ Neon` (Mega Boss Wave 30).
 - **3 Độ khó & Hệ thống hoàn chỉnh:** `Dễ` / `Thường` / `Khó`, **cốt truyện dẫn nhập theo từng màn chơi**, 30 wave thiết kế sẵn + chế độ **Vô tận**, đổi mục tiêu từng trụ (`Gần đích` / `Máu cao` / `Máu thấp`), tự động gọi wave, nhạc nền Synth Live + SFX, lưu kỷ lục & lịch sử đấu cục bộ, và **Tuỳ chỉnh Ảnh** tự thay hình PNG/JPG cho từng nhân vật hoặc trụ.
+- **DLC Cyber Expansion Pack (`v1.2.0` — Microsoft Store Durable Add-on \$1.99):**
+  - **2 Bản đồ cơ chế mới:** **Cổng Dịch Chuyển** (2 cặp cổng A/B nối mê cung liên hoàn) & **Vực Nham Thạch** (6 Ô Tăng Lực `+30% DMG / +15% tầm`) kèm **Chương 4 & 5** cốt truyện mới.
+  - **2 Trụ mới tiến hoá 3 cấp:** **Laser Xuyên** (phím `5`, xuyên thẳng hàng) & **Hố Đen** (phím `6`, hút gom & làm chậm).
+  - **Map Editor (18×11):** Tự vẽ tường, ô tăng lực, cổng vào/ra & cổng dịch chuyển, xuất/nhập mã chia sẻ `LGFD1:...`.
+  - Tích hợp kiểm tra bản quyền & mua trực tiếp qua **WinRT `StoreContext`** (`electron/StoreHelper.cs` → `store-helper.exe`).
 
 ## Phím tắt trong trận
 

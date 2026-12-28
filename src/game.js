@@ -103,9 +103,12 @@
 
       this.projectiles = [];
       this.lightningBolts = [];
+      this.laserBeams = [];
+      this.vortexes = [];
       this.shockwaves = [];
       this.particles = [];
       this.floatingTexts = [];
+      this.customMapDef = null;
 
       this.shakeTime = 0;
       this.shakeMagnitude = 0;
@@ -132,6 +135,11 @@
         this.updateInspector();
         this.refreshSkinModalPreviews();
       });
+      if (TFR.DLC && typeof TFR.DLC.refreshEntitlements === 'function') {
+        TFR.DLC.refreshEntitlements().then(() => {
+          this.refreshDlcLocksUI();
+        });
+      }
       this.resetGameState(this.mapId, true);
       window.addEventListener('load', () => this.setupCanvas());
 
@@ -161,6 +169,8 @@
         btnPause: document.getElementById('btnPause'),
         btnMute: document.getElementById('btnMute'),
         btnSkins: document.getElementById('btnSkins'),
+        btnEditor: document.getElementById('btnEditor'),
+        btnDlc: document.getElementById('btnDlc'),
         btnScores: document.getElementById('btnScores'),
         btnSettings: document.getElementById('btnSettings'),
         btnRestart: document.getElementById('btnRestart'),
@@ -224,7 +234,13 @@
         scoresBestGrid: document.getElementById('scoresBestGrid'),
         scoresHistoryList: document.getElementById('scoresHistoryList'),
         btnClearScores: document.getElementById('btnClearScores'),
-        btnCloseScores: document.getElementById('btnCloseScores')
+        btnCloseScores: document.getElementById('btnCloseScores'),
+        dlcModal: document.getElementById('dlcModal'),
+        btnCloseDlc: document.getElementById('btnCloseDlc'),
+        btnBuyDlc: document.getElementById('btnBuyDlc'),
+        btnPreviewDlc: document.getElementById('btnPreviewDlc'),
+        dlcStatusBadge: document.getElementById('dlcStatusBadge'),
+        dlcStatusMsg: document.getElementById('dlcStatusMsg')
       };
     }
 
@@ -393,6 +409,33 @@
         });
       });
 
+      // DLC modal
+      if (this.dom.btnDlc) {
+        this.dom.btnDlc.addEventListener('click', () => this.openDlcModal());
+      }
+      if (this.dom.btnCloseDlc) {
+        this.dom.btnCloseDlc.addEventListener('click', () => this.dom.dlcModal.classList.add('hidden'));
+      }
+      if (this.dom.btnBuyDlc) {
+        this.dom.btnBuyDlc.addEventListener('click', () => this.handleBuyDlc('cyber_expansion'));
+      }
+      if (this.dom.btnPreviewDlc) {
+        this.dom.btnPreviewDlc.addEventListener('click', () => this.handleTogglePreviewDlc('cyber_expansion'));
+      }
+
+      // Map Editor modal button
+      if (this.dom.btnEditor) {
+        this.dom.btnEditor.addEventListener('click', () => {
+          if (!this.isDlcUnlocked('cyber_expansion')) {
+            this.openDlcModal('Map Editor nằm trong gói Cyber Expansion Pack ($1.99)!');
+            return;
+          }
+          if (TFR.Editor && typeof TFR.Editor.open === 'function') {
+            TFR.Editor.open();
+          }
+        });
+      }
+
       // Scores modal
       this.dom.btnScores.addEventListener('click', () => this.openScoresModal());
       this.dom.btnCloseScores.addEventListener('click', () => {
@@ -480,6 +523,15 @@
           this.dom.scoresModal.classList.add('hidden');
           return;
         }
+        if (this.dom.dlcModal && !this.dom.dlcModal.classList.contains('hidden')) {
+          this.dom.dlcModal.classList.add('hidden');
+          return;
+        }
+        const edModal = document.getElementById('editorModal');
+        if (edModal && !edModal.classList.contains('hidden')) {
+          edModal.classList.add('hidden');
+          return;
+        }
         if (this.status === 'story') {
           this.skipStoryIntro();
           return;
@@ -491,7 +543,9 @@
       if (
         !this.dom.skinModal.classList.contains('hidden') ||
         !this.dom.settingsModal.classList.contains('hidden') ||
-        !this.dom.scoresModal.classList.contains('hidden')
+        !this.dom.scoresModal.classList.contains('hidden') ||
+        (this.dom.dlcModal && !this.dom.dlcModal.classList.contains('hidden')) ||
+        (document.getElementById('editorModal') && !document.getElementById('editorModal').classList.contains('hidden'))
       ) {
         return;
       }
@@ -511,6 +565,8 @@
       else if (e.key === '2') this.toggleBuildTower('icecream');
       else if (e.key === '3') this.toggleBuildTower('fireworks');
       else if (e.key === '4') this.toggleBuildTower('galaxy');
+      else if (e.key === '5') this.toggleBuildTower('laser');
+      else if (e.key === '6') this.toggleBuildTower('blackhole');
       else if (e.key === 'u' || e.key === 'U') this.upgradeSelectedTower();
       else if (e.key === 's' || e.key === 'S' || e.key === 'Delete' || e.key === 'Backspace') {
         if (this.selectedTower) {
@@ -525,8 +581,121 @@
       }
     }
 
+    isDlcUnlocked(dlcId) {
+      if (!dlcId) return true;
+      return !!(TFR.DLC && TFR.DLC.isUnlocked(dlcId));
+    }
+
+    openDlcModal(noticeMsg) {
+      if (!this.dom.dlcModal) return;
+      const st = TFR.DLC ? TFR.DLC.getState() : { packaged: false, owned: [], previewUnlocked: false };
+      const unlocked = this.isDlcUnlocked('cyber_expansion');
+      const owned = TFR.DLC && TFR.DLC.isOwnedFromStore('cyber_expansion');
+
+      if (this.dom.dlcStatusBadge) {
+        this.dom.dlcStatusBadge.textContent = owned
+          ? 'ĐÃ SỞ HỮU'
+          : unlocked
+            ? 'CHẾ ĐỘ CHƠI THỬ'
+            : '$1.99';
+        this.dom.dlcStatusBadge.className = 'dlc-badge ' + (unlocked ? 'owned' : 'locked');
+      }
+      if (this.dom.dlcStatusMsg) {
+        this.dom.dlcStatusMsg.textContent =
+          noticeMsg ||
+          (owned
+            ? 'Cảm ơn bạn đã ủng hộ! Toàn bộ nội dung DLC đã được mở khóa vĩnh viễn.'
+            : st.packaged
+              ? 'Mua một lần duy nhất trên Microsoft Store để mở khóa vĩnh viễn (hỗ trợ chơi offline).'
+              : 'Đang chạy ngoài Microsoft Store — có thể bật Chơi Thử (Dev Preview) để trải nghiệm đầy đủ.');
+      }
+      if (this.dom.btnBuyDlc) {
+        this.dom.btnBuyDlc.style.display = owned ? 'none' : 'inline-flex';
+        this.dom.btnBuyDlc.disabled = !st.packaged;
+        this.dom.btnBuyDlc.textContent = st.packaged
+          ? 'Mua trên Microsoft Store ($1.99)'
+          : 'Chỉ mua trực tiếp trong bản Store';
+      }
+      if (this.dom.btnPreviewDlc) {
+        this.dom.btnPreviewDlc.style.display = !st.packaged && !owned ? 'inline-flex' : 'none';
+        this.dom.btnPreviewDlc.textContent = st.previewUnlocked
+          ? 'Tắt chế độ Chơi Thử'
+          : 'Chơi Thử (Dev Preview)';
+      }
+      this.dom.dlcModal.classList.remove('hidden');
+    }
+
+    async handleBuyDlc(dlcId) {
+      if (!TFR.DLC) return;
+      const res = await TFR.DLC.purchase(dlcId);
+      if (res && res.ok) {
+        this.refreshDlcLocksUI();
+        this.openDlcModal('Mua thành công! Toàn bộ Cyber Expansion Pack đã mở khóa!');
+        this.showToast('Đã mở khóa Cyber Expansion Pack!');
+      } else if (res && res.status === 'AddonIdPending') {
+        this.openDlcModal('Gói Add-on đang chờ gắn Store ID từ Partner Center.');
+      } else {
+        this.openDlcModal(`Không thể hoàn tất mua (${(res && res.status) || 'Cancelled'}).`);
+      }
+    }
+
+    handleTogglePreviewDlc(dlcId) {
+      if (!TFR.DLC || TFR.DLC.isPackagedStoreBuild()) return;
+      const cur = TFR.DLC.getState().previewUnlocked;
+      TFR.DLC.setPreviewUnlocked(!cur);
+      this.refreshDlcLocksUI();
+      this.openDlcModal();
+      this.showToast(!cur ? 'Đã bật Chơi Thử Cyber Expansion Pack!' : 'Đã khoá lại chế độ Chơi Thử DLC.');
+    }
+
+    refreshDlcLocksUI() {
+      const unlocked = this.isDlcUnlocked('cyber_expansion');
+      if (this.dom.startMapCards) {
+        this.dom.startMapCards.querySelectorAll('.map-card').forEach((card) => {
+          const mid = card.getAttribute('data-map');
+          const m = MAPS[mid];
+          const locked = !!(m && m.dlc && !this.isDlcUnlocked(m.dlc));
+          card.classList.toggle('dlc-locked', locked);
+        });
+      }
+      if (this.towerCardRefs) {
+        TOWER_ORDER.forEach((tid) => {
+          const def = TOWERS[tid];
+          const ref = this.towerCardRefs[tid];
+          if (!ref) return;
+          const locked = !!(def.dlc && !this.isDlcUnlocked(def.dlc));
+          ref.btn.classList.toggle('dlc-locked', locked);
+        });
+      }
+      if (this.dom.btnDlc) {
+        this.dom.btnDlc.textContent = unlocked ? 'DLC ✓' : 'DLC';
+      }
+      this.updateUI();
+    }
+
+    loadCustomMap(mapDef) {
+      if (!mapDef || !Array.isArray(mapDef.routes) || mapDef.routes.length === 0) return;
+      this.customMapDef = mapDef;
+      this.mapId = 'custom';
+      this.map = mapDef;
+      this.resetGameState('custom', false);
+      this.dom.startOverlay.classList.add('hidden');
+      this.dom.endOverlay.classList.add('hidden');
+      this.showToast(`Đang chơi bản đồ tuỳ chỉnh: ${mapDef.name || 'Custom Map'}`);
+    }
+
     selectMap(mapId, startImmediately) {
+      if (mapId === 'custom' && this.customMapDef) {
+        this.loadCustomMap(this.customMapDef);
+        return;
+      }
       if (!MAPS[mapId]) return;
+      if (MAPS[mapId].dlc && !this.isDlcUnlocked(MAPS[mapId].dlc)) {
+        this.syncStartSelectionUI();
+        this.openDlcModal(`Bản đồ "${MAPS[mapId].name}" thuộc gói Cyber Expansion Pack ($1.99)!`);
+        return;
+      }
+      this.customMapDef = null;
       this.mapId = mapId;
       this.persistSettings({ mapId });
       this.syncStartSelectionUI();
@@ -710,7 +879,7 @@
         this.dom.storyOverlay.classList.add('hidden');
       }
       this.mapId = mapId || this.mapId;
-      this.map = MAPS[this.mapId];
+      this.map = this.mapId === 'custom' && this.customMapDef ? this.customMapDef : (MAPS[this.mapId] || MAPS.grasslands);
       const diff = DIFFICULTIES[this.difficulty] || DIFFICULTIES.normal;
 
       this.status = stayInMenu ? 'menu' : 'playing';
@@ -718,8 +887,8 @@
       this.paused = false;
       this.speedMultiplier = 1;
 
-      this.coins = diff.coins;
-      this.lives = diff.lives;
+      this.coins = this.map.startCoins || diff.coins;
+      this.lives = this.map.startLives || diff.lives;
       this.score = 0;
       this.waveNumber = 0;
       this.totalKills = 0;
@@ -740,9 +909,12 @@
 
       this.projectiles = [];
       this.lightningBolts = [];
+      this.laserBeams = [];
+      this.vortexes = [];
       this.shockwaves = [];
       this.particles = [];
       this.floatingTexts = [];
+      this.customMapDef = null;
       this.shakeTime = 0;
       this.shakeMagnitude = 0;
 
@@ -772,7 +944,8 @@
           GRID.COLS,
           GRID.ROWS,
           route.previewStart,
-          route.exits
+          route.exits,
+          this.map.portals
         );
         this.previewPaths.push({ color: route.color, tiles: path });
       }
@@ -815,6 +988,12 @@
 
     toggleBuildTower(typeId) {
       if (this.status !== 'playing') return;
+      const def = TOWERS[typeId];
+      if (!def) return;
+      if (def.dlc && !this.isDlcUnlocked(def.dlc)) {
+        this.openDlcModal(`Trụ "${def.name}" thuộc gói Cyber Expansion Pack ($1.99)!`);
+        return;
+      }
       Audio.ensureContext();
       if (this.buildTowerType === typeId) {
         this.buildTowerType = null;
@@ -890,7 +1069,8 @@
             GRID.COLS,
             GRID.ROWS,
             route.previewStart,
-            route.exits
+            route.exits,
+            this.map.portals
           )
         }));
       } else {
@@ -1297,10 +1477,22 @@
         }
       }
 
-      // 5. Visual lightning bolts, shockwaves, particles, floating texts
+      // 5. Visual lightning bolts, laser beams, vortexes, shockwaves, particles, floating texts
       for (let i = this.lightningBolts.length - 1; i >= 0; i--) {
         this.lightningBolts[i].life -= dt;
         if (this.lightningBolts[i].life <= 0) this.lightningBolts.splice(i, 1);
+      }
+
+      for (let i = this.laserBeams.length - 1; i >= 0; i--) {
+        this.laserBeams[i].life -= dt;
+        if (this.laserBeams[i].life <= 0) this.laserBeams.splice(i, 1);
+      }
+
+      for (let i = this.vortexes.length - 1; i >= 0; i--) {
+        const vx = this.vortexes[i];
+        vx.life -= dt;
+        this.applyVortexPull(vx, dt);
+        if (vx.life <= 0) this.vortexes.splice(i, 1);
       }
 
       for (let i = this.shockwaves.length - 1; i >= 0; i--) {
@@ -1440,13 +1632,27 @@
             en.targetTile.x,
             en.targetTile.y,
             en.prevDir,
-            route.exits
+            route.exits,
+            this.map.portals
           );
           if (!next) {
             return false;
           }
-          en.prevDir = { dx: next.dx, dy: next.dy };
-          en.targetTile = { x: next.x, y: next.y };
+          if (next.teleport) {
+            const dest = tileCenter(next.x, next.y);
+            this.spawnShockwave(en.x, en.y, 26, next.portalColor || '#25F4EE');
+            this.spawnBurstParticles(en.x, en.y, next.portalColor || '#25F4EE', 6);
+            en.x = dest.x;
+            en.y = dest.y;
+            en.prevDir = null;
+            en.targetTile = { x: next.x, y: next.y };
+            this.spawnShockwave(dest.x, dest.y, 32, next.portalColor || '#25F4EE');
+            this.spawnBurstParticles(dest.x, dest.y, next.portalColor || '#25F4EE', 8);
+            remaining = 0;
+          } else {
+            en.prevDir = { dx: next.dx, dy: next.dy };
+            en.targetTile = { x: next.x, y: next.y };
+          }
         } else {
           const stepAngle = Math.atan2(dy, dx);
           en.x += (dx / dist) * remaining;
@@ -1507,13 +1713,25 @@
       return best;
     }
 
+    getBuffForTile(gx, gy) {
+      if (!this.map || !Array.isArray(this.map.buffTiles)) return null;
+      for (let i = 0; i < this.map.buffTiles.length; i++) {
+        const b = this.map.buffTiles[i];
+        if (b && b.x === gx && b.y === gy) return b;
+      }
+      return null;
+    }
+
     updateTower(tower, dt) {
       if (tower.recoil > 0) tower.recoil = Math.max(0, tower.recoil - dt * 6);
       if (tower.cooldown > 0) tower.cooldown -= dt;
 
       const def = TOWERS[tower.type];
       const spec = def.levels[tower.level - 1];
-      const rangePx = spec.range * GRID.TILE;
+      const buff = this.getBuffForTile(tower.gx, tower.gy);
+      const rangeMult = buff && buff.rangeMult ? buff.rangeMult : 1;
+      const dmgMult = buff && buff.dmgMult ? buff.dmgMult : 1;
+      const rangePx = spec.range * rangeMult * GRID.TILE;
 
       const target = this.findTargetForTower(tower, rangePx);
       if (!target) return;
@@ -1524,14 +1742,16 @@
       if (tower.cooldown <= 0) {
         tower.cooldown = 1 / spec.fireRate;
         tower.recoil = 1;
-        this.fireTower(tower, def, spec, target);
+        this.fireTower(tower, def, spec, target, dmgMult, rangeMult);
       }
     }
 
-    fireTower(tower, def, spec, target) {
+    fireTower(tower, def, spec, target, dmgMult = 1, rangeMult = 1) {
+      const effectiveDamage = Math.round(spec.damage * dmgMult);
+
       if (def.projectileType === 'lightning') {
         Audio.playZap();
-        this.applyDamage(target, spec.damage, tower);
+        this.applyDamage(target, effectiveDamage, tower);
         this.createLightningBolt(tower.x, tower.y, target.x, target.y, '#25F4EE');
 
         if (spec.chainCount > 0) {
@@ -1541,10 +1761,49 @@
             const other = this.enemies[i];
             if (other === target || other.hp <= 0) continue;
             if (distSq(target.x, target.y, other.x, other.y) <= chainMaxSq) {
-              this.applyDamage(other, Math.round(spec.damage * 0.65), tower);
+              this.applyDamage(other, Math.round(effectiveDamage * 0.65), tower);
               this.createLightningBolt(target.x, target.y, other.x, other.y, '#B66DFF');
               chained++;
             }
+          }
+        }
+        return;
+      }
+
+      if (def.projectileType === 'laser') {
+        Audio.playZap();
+        const beamAngle = Math.atan2(target.y - tower.y, target.x - tower.x);
+        const beamLen = (spec.range * rangeMult + 1.15) * GRID.TILE;
+        const bx1 = tower.x + Math.cos(beamAngle) * 14;
+        const by1 = tower.y + Math.sin(beamAngle) * 14;
+        const bx2 = tower.x + Math.cos(beamAngle) * beamLen;
+        const by2 = tower.y + Math.sin(beamAngle) * beamLen;
+        const hitRadius = spec.beamWidth || 20;
+
+        this.laserBeams.push({
+          x1: bx1,
+          y1: by1,
+          x2: bx2,
+          y2: by2,
+          color: '#00F5D4',
+          width: tower.level === 3 ? 7 : tower.level === 2 ? 5.5 : 4.2,
+          life: 0.2,
+          maxLife: 0.2
+        });
+
+        const dx = bx2 - bx1;
+        const dy = by2 - by1;
+        const segLenSq = dx * dx + dy * dy;
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const en = this.enemies[i];
+          const tProj = segLenSq > 0 ? Math.max(0, Math.min(1, ((en.x - bx1) * dx + (en.y - by1) * dy) / segLenSq)) : 0;
+          const cx = bx1 + dx * tProj;
+          const cy = by1 + dy * tProj;
+          const eDef = ENEMIES[en.type];
+          const dist = Math.hypot(en.x - cx, en.y - cy);
+          if (dist <= hitRadius + (eDef ? eDef.radius * 0.65 : 10)) {
+            this.applyDamage(en, effectiveDamage, tower);
+            this.spawnBurstParticles(en.x, en.y, '#00F5D4', 3);
           }
         }
         return;
@@ -1563,12 +1822,41 @@
         lastTx: target.x,
         lastTy: target.y,
         speed: spec.projectileSpeed,
-        damage: spec.damage,
+        damage: effectiveDamage,
         splash: (spec.splash || 0) * GRID.TILE,
+        pullStrength: spec.pullStrength || 0,
         slowFactor: spec.slowFactor || 1,
         slowDuration: spec.slowDuration || 0,
         sourceTower: tower
       });
+    }
+
+    applyVortexPull(vx, dt) {
+      const rSq = vx.radius * vx.radius;
+      for (let i = 0; i < this.enemies.length; i++) {
+        const en = this.enemies[i];
+        const dx = vx.x - en.x;
+        const dy = vx.y - en.y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq > 16 && dSq <= rSq) {
+          const d = Math.sqrt(dSq);
+          const pull = vx.pullStrength * dt * (1 - d / (vx.radius * 1.35));
+          const nx = en.x + (dx / d) * pull;
+          const ny = en.y + (dy / d) * pull;
+          const eDef = ENEMIES[en.type];
+          if (eDef && eDef.flying) {
+            en.x = nx;
+            en.y = ny;
+          } else {
+            const gx = Math.floor(nx / GRID.TILE);
+            const gy = Math.floor(ny / GRID.TILE);
+            if (PF.inBounds(GRID.COLS, GRID.ROWS, gx, gy) && !this.blockedSet.has(PF.tileKey(gx, gy))) {
+              en.x = nx;
+              en.y = ny;
+            }
+          }
+        }
+      }
     }
 
     createLightningBolt(x1, y1, x2, y2, color) {
@@ -1624,7 +1912,19 @@
       const iy = proj.lastTy;
 
       if (proj.splash > 0) {
-        if (proj.type === 'rocket') {
+        if (proj.type === 'blackhole') {
+          Audio.playSlow();
+          this.spawnShockwave(ix, iy, proj.splash, '#FF4DFF');
+          this.spawnBurstParticles(ix, iy, '#FF4DFF', 12);
+          this.vortexes.push({
+            x: ix,
+            y: iy,
+            radius: proj.splash,
+            pullStrength: proj.pullStrength || 36,
+            life: 0.9,
+            maxLife: 0.9
+          });
+        } else if (proj.type === 'rocket') {
           Audio.playExplosion();
           this.triggerShake(0.14, 3.2);
           this.spawnShockwave(ix, iy, proj.splash, '#FFB800');
@@ -1920,19 +2220,27 @@
 
       const effectLabel =
         tower.type === 'icecream'
-          ? `Làm chậm ${Math.round((1 - spec.slowFactor) * 100)}%`
+          ? `Chậm ${Math.round((1 - spec.slowFactor) * 100)}%`
           : tower.type === 'fireworks'
-            ? `Nổ lan ${spec.splash} ô`
-            : tower.type === 'galaxy' && spec.chainCount > 0
-              ? `Sét lan +${spec.chainCount} mục tiêu`
-              : def.canTargetAir
-                ? 'Bắn Bộ + Bay'
-                : 'Chỉ bắn Bộ';
+            ? `Nổ ${spec.splash} ô`
+            : tower.type === 'laser'
+              ? 'Xuyên hàng'
+              : tower.type === 'blackhole'
+                ? `Hút ${spec.splash} ô`
+                : tower.type === 'galaxy' && spec.chainCount > 0
+                  ? `Sét +${spec.chainCount}`
+                  : def.canTargetAir
+                    ? 'Bộ + Bay'
+                    : 'Chỉ Bộ';
+
+      const buff = this.getBuffForTile(tower.gx, tower.gy);
+      const dispDmg = buff && buff.dmgMult ? `${Math.round(spec.damage * buff.dmgMult)} (+30%)` : spec.damage;
+      const dispRange = buff && buff.rangeMult ? (spec.range * buff.rangeMult).toFixed(2) : spec.range;
 
       this.dom.inspectorStats.innerHTML = `
-        <span>Sát thương: <b>${spec.damage}</b></span>
-        <span>Tầm: <b>${spec.range} ô</b></span>
-        <span>Tốc độ: <b>${spec.fireRate}/s</b></span>
+        <span>ST: <b>${dispDmg}</b></span>
+        <span>Tầm: <b>${dispRange}</b></span>
+        <span>TĐ: <b>${spec.fireRate}/s</b></span>
         <span>${effectLabel}</span>
       `;
 
@@ -2090,18 +2398,133 @@
       }
 
       this.renderBoard(ctx);
+      this.renderBuffTiles(ctx);
+      this.renderTeleportPortals(ctx);
       this.renderObstacles(ctx);
+      this.renderVortexes(ctx);
       this.renderPreviewPaths(ctx);
       this.renderHoverPreview(ctx);
       this.renderSelectedRange(ctx);
       this.renderTowers(ctx);
       this.renderEnemies(ctx);
       this.renderProjectiles(ctx);
+      this.renderLaserBeams(ctx);
       this.renderLightning(ctx);
       this.renderShockwaves(ctx);
       this.renderParticles(ctx);
       this.renderFloatingTexts(ctx);
       ctx.restore();
+    }
+
+    renderBuffTiles(ctx) {
+      if (!this.map || !Array.isArray(this.map.buffTiles)) return;
+      const pulse = 0.72 + Math.sin(this.elapsedTime * 3.5) * 0.2;
+      for (let i = 0; i < this.map.buffTiles.length; i++) {
+        const b = this.map.buffTiles[i];
+        const px = b.x * GRID.TILE;
+        const py = b.y * GRID.TILE;
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 190, 40, ${0.18 * pulse})`;
+        ctx.strokeStyle = `rgba(255, 209, 102, ${0.72 * pulse})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(px + 3, py + 3, GRID.TILE - 6, GRID.TILE - 6, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 232, 130, 0.9)';
+        ctx.font = '800 9px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('+30%', px + GRID.TILE / 2, py + GRID.TILE - 6);
+        ctx.restore();
+      }
+    }
+
+    renderTeleportPortals(ctx) {
+      if (!this.map || !Array.isArray(this.map.portals)) return;
+      for (let i = 0; i < this.map.portals.length; i++) {
+        const pt = this.map.portals[i];
+        const col = pt.color || '#25F4EE';
+        [
+          { cell: pt.from, tag: `${pt.id || 'A'} IN` },
+          { cell: pt.to, tag: `${pt.id || 'A'} OUT` }
+        ].forEach(({ cell, tag }) => {
+          if (!cell) return;
+          const cx = cell.x * GRID.TILE + GRID.TILE / 2;
+          const cy = cell.y * GRID.TILE + GRID.TILE / 2;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(this.elapsedTime * 2.4 * (tag.endsWith('IN') ? 1 : -1));
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 17, 0, Math.PI * 1.45);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 11, Math.PI * 0.4, Math.PI * 1.6);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 9px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tag, cx, cy);
+          ctx.restore();
+        });
+      }
+    }
+
+    renderVortexes(ctx) {
+      if (!this.vortexes || this.vortexes.length === 0) return;
+      for (let i = 0; i < this.vortexes.length; i++) {
+        const vx = this.vortexes[i];
+        const alpha = Math.max(0, vx.life / vx.maxLife);
+        ctx.save();
+        ctx.translate(vx.x, vx.y);
+        ctx.rotate(-this.elapsedTime * 5);
+        const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, vx.radius);
+        grad.addColorStop(0, `rgba(10, 2, 18, ${0.85 * alpha})`);
+        grad.addColorStop(0.45, `rgba(255, 77, 255, ${0.38 * alpha})`);
+        grad.addColorStop(1, 'rgba(182, 109, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, vx.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(255, 77, 255, ${0.75 * alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, vx.radius * 0.52, 0, Math.PI * 1.4);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    renderLaserBeams(ctx) {
+      if (!this.laserBeams || this.laserBeams.length === 0) return;
+      for (let i = 0; i < this.laserBeams.length; i++) {
+        const lb = this.laserBeams[i];
+        const alpha = Math.max(0, lb.life / lb.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = lb.color;
+        ctx.shadowColor = lb.color;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = lb.width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lb.x1, lb.y1);
+        ctx.lineTo(lb.x2, lb.y2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = lb.width * 0.4;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     renderBoard(ctx) {
@@ -2277,7 +2700,7 @@
           ctx.beginPath();
           for (let j = 0; j < p.tiles.length; j++) {
             const c = tileCenter(p.tiles[j].x, p.tiles[j].y);
-            if (j === 0) ctx.moveTo(c.x, c.y);
+            if (j === 0 || p.tiles[j].teleport) ctx.moveTo(c.x, c.y);
             else ctx.lineTo(c.x, c.y);
           }
           ctx.stroke();
@@ -2334,7 +2757,9 @@
       const tower = this.selectedTower;
       const def = TOWERS[tower.type];
       const spec = def.levels[tower.level - 1];
-      const rangePx = spec.range * GRID.TILE;
+      const buff = this.getBuffForTile(tower.gx, tower.gy);
+      const rangeMult = buff && buff.rangeMult ? buff.rangeMult : 1;
+      const rangePx = spec.range * rangeMult * GRID.TILE;
 
       ctx.save();
       ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
@@ -2416,6 +2841,16 @@
           ctx.beginPath();
           ctx.arc(p.x - 1, p.y - 1, 2, 0, Math.PI * 2);
           ctx.fill();
+        } else if (p.type === 'blackhole') {
+          ctx.fillStyle = '#090212';
+          ctx.strokeStyle = '#FF4DFF';
+          ctx.lineWidth = 2.4;
+          ctx.shadowColor = '#FF4DFF';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
         } else if (p.type === 'rocket') {
           const angle = Math.atan2(p.lastTy - p.y, p.lastTx - p.x);
           ctx.translate(p.x, p.y);

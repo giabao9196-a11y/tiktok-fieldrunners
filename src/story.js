@@ -105,6 +105,74 @@
           text: 'Không lùi bước! Tận dụng hai bức tường PK làm điểm tựa xếp mê cung, tiến hoá toàn bộ đội hình lên Cấp 3 và quét sạch Boss!'
         }
       ]
+    },
+    portal: {
+      chapterBadge: 'CHƯƠNG 4 • DLC CYBER EXPANSION',
+      chapterTitle: 'Mê Cung Dịch Chuyển',
+      missionTip: 'Nhiệm vụ: Khai thác 2 cặp cổng dịch chuyển A/B để ép quân địch đi qua vùng hỏa lực Laser & Hố Đen!',
+      victoryQuote: '“Không gian đã nằm gọn trong tầm kiểm soát — tiến thẳng tới Vực Nham Thạch!”',
+      slides: [
+        {
+          speaker: 'Kỹ Sư Tia Quang Tử',
+          role: 'Đơn vị Laser Xuyên Phá',
+          side: 'ally',
+          portraitCategory: 'tower',
+          portraitId: 'laser',
+          portraitLevel: 2,
+          text: 'Hai cặp cổng lượng tử A và B vừa kích hoạt! Quân địch bước vào cổng A xanh sẽ dịch chuyển thẳng tới đầu ra A phía dưới!'
+        },
+        {
+          speaker: 'Phi Công Đĩa Bay UFO',
+          role: 'Đội Hình Không Gian',
+          side: 'enemy',
+          portraitCategory: 'enemy',
+          portraitId: 'ufo',
+          text: 'Dịch chuyển à? Liệu có đủ nhanh để chặn đội hình xuyên thẳng qua lỗ hổng không gian không đây?'
+        },
+        {
+          speaker: 'Chỉ Huy Kỳ Dị Vũ Trụ',
+          role: 'Trụ Hố Đen Cấp 3',
+          side: 'ally',
+          portraitCategory: 'tower',
+          portraitId: 'blackhole',
+          portraitLevel: 3,
+          text: 'Đặt Hố Đen ngay cửa ra cổng để hút gom cả đàn quái lại, rồi quét sạch bằng một tia Laser Xuyên Phá thẳng hàng!'
+        }
+      ]
+    },
+    lava: {
+      chapterBadge: 'CHƯƠNG 5 • DLC CYBER EXPANSION',
+      chapterTitle: 'Lò Luyện Nham Thạch',
+      missionTip: 'Nhiệm vụ: Chiếm 6 Ô Tăng Lực (+30% DMG / +15% tầm) để tối đa hóa sức mạnh mọi trụ!',
+      victoryQuote: '“Chinh phục thành công Vực Nham Thạch — bạn đã làm chủ Cyber Expansion Pack!”',
+      slides: [
+        {
+          speaker: 'Pháo Thủ Pháo Hoa',
+          role: 'Đơn vị Công Thành',
+          side: 'ally',
+          portraitCategory: 'tower',
+          portraitId: 'fireworks',
+          portraitLevel: 3,
+          text: 'Lòng núi lửa đang sục sôi! Giữa bãi đá bazan có 6 Ô Tăng Lực cổ đại giúp tăng ngay 30% sát thương và 15% tầm bắn!'
+        },
+        {
+          speaker: 'Hoàng Đế Sư Tử',
+          role: 'Boss Cuối Nham Thạch',
+          side: 'boss',
+          portraitCategory: 'enemy',
+          portraitId: 'lion',
+          text: 'GÀOOO! Hãy xem những trụ đặt trên Ô Tăng Lực của các ngươi chịu nổi bao lâu trước cơn thịnh nộ của ta!'
+        },
+        {
+          speaker: 'Siêu Tia Hủy Diệt',
+          role: 'Laser Xuyên Cấp 3',
+          side: 'ally',
+          portraitCategory: 'tower',
+          portraitId: 'laser',
+          portraitLevel: 3,
+          text: 'Ưu tiên đặt Ngân Hà, Pháo Hoa và Laser Xuyên vào đúng 6 Ô Tăng Lực vàng rực — trận chiến bắt đầu!'
+        }
+      ]
     }
   };
 

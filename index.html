@@ -27,6 +27,8 @@
             <option value="grasslands">Sân Cỏ Cổ Điển</option>
             <option value="crossroads">Ngã Tư Live</option>
             <option value="studio">Sân Khấu PK</option>
+            <option value="portal">Cổng Dịch Chuyển (DLC)</option>
+            <option value="lava">Vực Nham Thạch (DLC)</option>
           </select>
           <span id="diffBadge" class="diff-badge normal" title="Độ khó hiện tại">Thường</span>
         </div>
@@ -61,6 +63,8 @@
         <button id="btnPause" class="btn btn-steel" type="button" title="Phím Space">Tạm dừng</button>
         <button id="btnMute" class="btn btn-steel" type="button" title="Bật/tắt âm thanh">Âm thanh</button>
         <button id="btnSkins" class="btn btn-cyan" type="button" title="Đổi ảnh nhân vật & trụ">Ảnh</button>
+        <button id="btnEditor" class="btn btn-steel" type="button" title="Tự vẽ bản đồ & chia sẻ mã (DLC)">Editor</button>
+        <button id="btnDlc" class="btn btn-go" type="button" title="Gói mở rộng Cyber Expansion Pack">DLC</button>
         <button id="btnScores" class="btn btn-steel" type="button" title="Kỷ lục & Lịch sử đấu">Xếp hạng</button>
         <button id="btnSettings" class="btn btn-steel" type="button" title="Âm lượng & tuỳ chọn">Cài đặt</button>
         <button id="btnRestart" class="btn btn-ruby-outline" type="button">Chơi lại</button>
@@ -100,19 +104,19 @@
             </p>
 
             <div class="start-section-label">Chọn Chiến Trường</div>
-            <div id="startMapCards" class="map-cards three-col">
+            <div id="startMapCards" class="map-cards five-col">
               <button type="button" class="map-card active" data-map="grasslands">
                 <img src="assets/maps/grasslands.jpg" alt="Sân Cỏ Cổ Điển" class="map-thumb" />
                 <div class="map-card-meta">
                   <div class="map-card-title">Sân Cỏ Cổ Điển</div>
-                  <div class="map-card-sub">1 làn chính • Tự do xếp mê cung</div>
+                  <div class="map-card-sub">1 làn • Tự do xếp mê cung</div>
                 </div>
               </button>
               <button type="button" class="map-card" data-map="crossroads">
                 <img src="assets/maps/crossroads.jpg" alt="Ngã Tư Live" class="map-thumb" />
                 <div class="map-card-meta">
                   <div class="map-card-title">Ngã Tư Live</div>
-                  <div class="map-card-sub">2 làn giao nhau • Sa mạc vàng</div>
+                  <div class="map-card-sub">2 làn giao nhau • Sa mạc</div>
                 </div>
               </button>
               <button type="button" class="map-card" data-map="studio">
@@ -120,6 +124,22 @@
                 <div class="map-card-meta">
                   <div class="map-card-title">Sân Khấu PK</div>
                   <div class="map-card-sub">2 làn song song • Tường PK</div>
+                </div>
+              </button>
+              <button type="button" class="map-card dlc-locked" data-map="portal">
+                <span class="dlc-tag">DLC</span>
+                <img src="assets/maps/portal.jpg" alt="Cổng Dịch Chuyển" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Cổng Dịch Chuyển</div>
+                  <div class="map-card-sub">2 cặp cổng A/B liên hoàn</div>
+                </div>
+              </button>
+              <button type="button" class="map-card dlc-locked" data-map="lava">
+                <span class="dlc-tag">DLC</span>
+                <img src="assets/maps/lava.jpg" alt="Vực Nham Thạch" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Vực Nham Thạch</div>
+                  <div class="map-card-sub">6 Ô Tăng Lực +30% DMG</div>
                 </div>
               </button>
             </div>
@@ -141,7 +161,7 @@
             </div>
 
             <div class="tips-row">
-              <span>Phím <b>1–4</b>: Chọn trụ</span>
+              <span>Phím <b>1–6</b>: Chọn trụ</span>
               <span>Phím <b>U</b>: Nâng cấp</span>
               <span>Phím <b>S</b>: Bán trụ</span>
               <span>Phím <b>Space</b>: Tạm dừng</span>
@@ -212,8 +232,8 @@
     <!-- BOTTOM TACTICAL GAME DOCK -->
     <footer class="bottom-hud">
       <section class="hud-panel build-panel">
-        <div class="panel-heading">Kho Trụ Quà Live <small>(Phím 1–4)</small></div>
-        <div id="towerCards" class="tower-cards"></div>
+        <div class="panel-heading">Kho Trụ Quà Live <small>(Phím 1–6 • 5–6 DLC)</small></div>
+        <div id="towerCards" class="tower-cards six-col"></div>
       </section>
 
       <section class="hud-panel inspector-panel">
@@ -348,12 +368,73 @@
     </div>
   </div>
 
+  <!-- DLC STORE MODAL -->
+  <div id="dlcModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Gói mở rộng DLC">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h3>Cyber Expansion Pack <span id="dlcStatusBadge" class="dlc-badge locked">$1.99</span></h3>
+          <p id="dlcStatusMsg">Mua một lần duy nhất trên Microsoft Store để mở khóa vĩnh viễn.</p>
+        </div>
+        <button id="btnCloseDlc" type="button" class="btn btn-steel btn-sm">Đóng</button>
+      </div>
+      <ul class="dlc-list">
+        <li><b>Bản đồ Cổng Dịch Chuyển:</b> 2 cặp cổng A/B nối mê cung liên hoàn</li>
+        <li><b>Bản đồ Vực Nham Thạch:</b> 6 Ô Tăng Lực (+30% DMG / +15% tầm)</li>
+        <li><b>2 Trụ mới (3 cấp):</b> Laser Xuyên Phá (5) &amp; Hố Đen hút gom (6)</li>
+        <li><b>2 Chương cốt truyện mới:</b> Chương 4 &amp; Chương 5</li>
+        <li><b>Map Editor:</b> Tự vẽ map 18×11 &amp; xuất/nhập mã <code>LGFD1</code></li>
+      </ul>
+      <div class="dlc-actions">
+        <button id="btnBuyDlc" type="button" class="btn btn-go">Mua trên Microsoft Store ($1.99)</button>
+        <button id="btnPreviewDlc" type="button" class="btn btn-cyan">Chơi Thử (Dev Preview)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP EDITOR MODAL -->
+  <div id="editorModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Map Editor">
+    <div class="modal-card editor-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Map Editor (18×11) — Tự Vẽ &amp; Chia Sẻ Mã Bản Đồ</h3>
+          <p>Click / kéo chuột lên lưới để vẽ bản đồ rồi xuất mã <code>LGFD1:</code> gửi bạn bè.</p>
+        </div>
+        <button id="btnCloseEditor" type="button" class="btn btn-steel btn-sm">Đóng</button>
+      </div>
+      <div class="editor-toolbar">
+        <button type="button" class="btn btn-steel btn-xs ed-tool active" data-tool="wall">Tường</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="buff">Ô +30%</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="spawn">IN</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="exit">OUT</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="portalIn">Cổng A▶</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="portalOut">Cổng ▶A</button>
+        <button type="button" class="btn btn-ruby-outline btn-xs ed-tool" data-tool="erase">Xoá</button>
+        <input id="edMapName" type="text" class="ed-input" value="Bản đồ của tôi" maxlength="40" aria-label="Tên bản đồ" />
+        <label class="ed-num">Xu <input id="edStartCoins" type="number" min="50" max="500" value="120" /></label>
+        <label class="ed-num">Tim <input id="edStartLives" type="number" min="5" max="50" value="20" /></label>
+      </div>
+      <div id="editorGrid" class="editor-grid"></div>
+      <div class="editor-share-row">
+        <input id="edShareCode" type="text" class="ed-code-input" placeholder="Dán mã chia sẻ LGFD1:... vào đây để nhập" />
+        <button id="btnEdExport" type="button" class="btn btn-cyan btn-xs">Xuất mã</button>
+        <button id="btnEdImport" type="button" class="btn btn-steel btn-xs">Nhập mã</button>
+        <button id="btnEdSave" type="button" class="btn btn-steel btn-xs">Lưu</button>
+        <button id="btnEdClear" type="button" class="btn btn-ruby-outline btn-xs">Làm mới</button>
+        <button id="btnEdPlay" type="button" class="btn btn-go btn-xs">Chơi thử ▶</button>
+      </div>
+      <div id="edStatusMsg" class="ed-status"></div>
+    </div>
+  </div>
+
   <script src="src/config.js"></script>
+  <script src="src/dlc.js"></script>
   <script src="src/story.js"></script>
   <script src="src/storage.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/pathfinding.js"></script>
   <script src="src/sprites.js"></script>
+  <script src="src/editor.js"></script>
   <script src="src/game.js"></script>
   <script>
     if ('serviceWorker' in navigator && /^https?:/.test(window.location.protocol)) {

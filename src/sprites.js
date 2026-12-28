@@ -162,7 +162,11 @@
           ? '#25F4EE'
           : type === 'fireworks'
             ? '#FFB800'
-            : '#B66DFF';
+            : type === 'laser'
+              ? '#00F5D4'
+              : type === 'blackhole'
+                ? '#FF4DFF'
+                : '#B66DFF';
 
     // Level 3 radiant neon-gold halo + orbital energy effects
     if (lvl === 3 && !isIcon) {
@@ -302,6 +306,11 @@
     } else if (type === 'galaxy') {
       ctx.rotate(-(angle || 0)); // Galaxy coils look symmetric and spin independently
       drawGalaxyTurret(ctx, lvl, t, angle || 0);
+    } else if (type === 'laser') {
+      drawLaserTurret(ctx, lvl, t);
+    } else if (type === 'blackhole') {
+      ctx.rotate(-(angle || 0));
+      drawBlackHoleTurret(ctx, lvl, t, angle || 0);
     }
 
     ctx.restore();
@@ -540,6 +549,97 @@
       ctx.arc(Math.cos(a) * 13, Math.sin(a) * 13, 2.3, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  function drawLaserTurret(ctx, lvl, t) {
+    // Sleek crystal emitter chassis
+    ctx.fillStyle = '#1b3545';
+    ctx.beginPath();
+    ctx.roundRect(-10, -8, 18, 16, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#00F5D4';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Focusing prongs (1 -> 2 -> 3 tiers)
+    const barrelLen = lvl === 1 ? 15 : lvl === 2 ? 17 : 19;
+    ctx.fillStyle = lvl === 3 ? '#ffd166' : '#00F5D4';
+    ctx.fillRect(6, -5.5, barrelLen - 4, 2.6);
+    ctx.fillRect(6, 2.9, barrelLen - 4, 2.6);
+    if (lvl >= 2) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(7, -1.6, barrelLen - 1, 3.2);
+    }
+    if (lvl === 3) {
+      ctx.strokeStyle = '#00F5D4';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(barrelLen + 2, 0, 4.2 + Math.sin(t * 8) * 1, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Glowing prism core
+    const pulse = 0.78 + Math.sin(t * 7) * 0.22;
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath();
+    ctx.moveTo(6, 0);
+    ctx.lineTo(-2, -6 * pulse);
+    ctx.lineTo(-9, 0);
+    ctx.lineTo(-2, 6 * pulse);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-1, 0, lvl === 1 ? 2.6 : 3.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBlackHoleTurret(ctx, lvl, t, aimAngle) {
+    // Swirling gravity accretion rings
+    ctx.save();
+    ctx.rotate(-t * 2.2);
+    const ringCount = lvl === 1 ? 2 : lvl === 2 ? 3 : 4;
+    for (let i = 0; i < ringCount; i++) {
+      const a = (i * Math.PI * 2) / ringCount;
+      ctx.strokeStyle = i % 2 === 0 ? '#FF4DFF' : '#B66DFF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12.5 + (lvl - 1) * 1.1, a, a + Math.PI * 0.55);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Pointer chevron toward aim direction
+    ctx.save();
+    ctx.rotate(aimAngle);
+    ctx.fillStyle = '#FF4DFF';
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.lineTo(11, -3.5);
+    ctx.lineTo(11, 3.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Outer event-horizon glow
+    const coreR = lvl === 1 ? 7.2 : lvl === 2 ? 8.2 : 9.4;
+    const glow = ctx.createRadialGradient(0, 0, coreR * 0.4, 0, 0, coreR + 6);
+    glow.addColorStop(0, '#090312');
+    glow.addColorStop(0.55, '#FF4DFF');
+    glow.addColorStop(1, 'rgba(182, 109, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, coreR + 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pitch-black singularity center
+    ctx.fillStyle = '#05010a';
+    ctx.beginPath();
+    ctx.arc(0, 0, coreR * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = lvl === 3 ? '#ffd166' : '#FF4DFF';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
   }
 
   function drawEnemy(ctx, enemy, time, isIcon) {

@@ -159,10 +159,92 @@
           previewStart: { x: 0, y: 8 }
         }
       ]
+    },
+    portal: {
+      id: 'portal',
+      name: 'Cổng Dịch Chuyển',
+      subtitle: '2 cặp cổng A/B nối mê cung liên hoàn',
+      dlc: 'cyber_expansion',
+      theme: {
+        grassA: '#162442',
+        grassB: '#121d36',
+        gridLine: 'rgba(37, 244, 238, 0.1)',
+        spawnGlow: '#25F4EE',
+        exitGlow: '#FE2C55'
+      },
+      obstacles: [
+        { x: 8, y: 3 },
+        { x: 8, y: 5 },
+        { x: 8, y: 7 },
+        { x: 9, y: 5 }
+      ],
+      portals: [
+        { id: 'A', from: { x: 4, y: 5 }, to: { x: 11, y: 2 }, color: '#25F4EE' },
+        { id: 'B', from: { x: 5, y: 8 }, to: { x: 12, y: 8 }, color: '#B66DFF' }
+      ],
+      routes: [
+        {
+          id: 'main',
+          label: 'Làn Dịch Chuyển',
+          color: '#25F4EE',
+          spawns: [{ x: 0, y: 5 }],
+          exits: [{ x: 17, y: 5 }],
+          previewStart: { x: 0, y: 5 }
+        }
+      ]
+    },
+    lava: {
+      id: 'lava',
+      name: 'Vực Nham Thạch',
+      subtitle: '6 Ô Tăng Lực (+30% DMG / +15% tầm)',
+      dlc: 'cyber_expansion',
+      theme: {
+        grassA: '#33221f',
+        grassB: '#2b1c19',
+        gridLine: 'rgba(255, 140, 60, 0.1)',
+        spawnGlow: '#FFD166',
+        exitGlow: '#FE2C55'
+      },
+      obstacles: [
+        { x: 4, y: 3 },
+        { x: 4, y: 7 },
+        { x: 7, y: 2 },
+        { x: 7, y: 8 },
+        { x: 10, y: 2 },
+        { x: 10, y: 8 },
+        { x: 13, y: 3 },
+        { x: 13, y: 7 }
+      ],
+      buffTiles: [
+        { x: 5, y: 5, dmgMult: 1.3, rangeMult: 1.15 },
+        { x: 8, y: 3, dmgMult: 1.3, rangeMult: 1.15 },
+        { x: 8, y: 7, dmgMult: 1.3, rangeMult: 1.15 },
+        { x: 9, y: 3, dmgMult: 1.3, rangeMult: 1.15 },
+        { x: 9, y: 7, dmgMult: 1.3, rangeMult: 1.15 },
+        { x: 12, y: 5, dmgMult: 1.3, rangeMult: 1.15 }
+      ],
+      routes: [
+        {
+          id: 'horizontal',
+          label: 'Làn Ngang',
+          color: '#FFD166',
+          spawns: [{ x: 0, y: 5 }],
+          exits: [{ x: 17, y: 5 }],
+          previewStart: { x: 0, y: 5 }
+        },
+        {
+          id: 'vertical',
+          label: 'Làn Dọc',
+          color: '#FE2C55',
+          spawns: [{ x: 8, y: 0 }, { x: 9, y: 0 }],
+          exits: [{ x: 8, y: 10 }, { x: 9, y: 10 }],
+          previewStart: { x: 8, y: 0 }
+        }
+      ]
     }
   };
 
-  const MAP_ORDER = ['grasslands', 'crossroads', 'studio'];
+  const MAP_ORDER = ['grasslands', 'crossroads', 'studio', 'portal', 'lava'];
 
   const TOWERS = {
     rose: {
@@ -330,10 +412,98 @@
           chainRange: 2.2
         }
       ]
+    },
+    laser: {
+      id: 'laser',
+      name: 'Laser Xuyên',
+      giftLabel: 'DLC',
+      role: 'Tia xuyên hàng • Bộ + Bay',
+      hotkey: '5',
+      dlc: 'cyber_expansion',
+      accent: '#00F5D4',
+      canTargetGround: true,
+      canTargetAir: true,
+      projectileType: 'laser',
+      levels: [
+        {
+          tierName: 'Tia Laser',
+          cost: 55,
+          damage: 42,
+          fireRate: 1.05,
+          range: 3.3,
+          beamWidth: 20
+        },
+        {
+          tierName: 'Pháo Quang Tử',
+          cost: 70,
+          damage: 78,
+          fireRate: 1.2,
+          range: 3.7,
+          beamWidth: 24
+        },
+        {
+          tierName: 'Siêu Tia Hủy Diệt',
+          cost: 110,
+          damage: 138,
+          fireRate: 1.38,
+          range: 4.15,
+          beamWidth: 28
+        }
+      ]
+    },
+    blackhole: {
+      id: 'blackhole',
+      name: 'Hố Đen',
+      giftLabel: 'DLC',
+      role: 'Hút gom & chậm • Bộ + Bay',
+      hotkey: '6',
+      dlc: 'cyber_expansion',
+      accent: '#FF4DFF',
+      canTargetGround: true,
+      canTargetAir: true,
+      projectileType: 'blackhole',
+      levels: [
+        {
+          tierName: 'Hố Đen Mini',
+          cost: 65,
+          damage: 24,
+          fireRate: 0.65,
+          range: 2.9,
+          projectileSpeed: 320,
+          splash: 1.45,
+          pullStrength: 34,
+          slowFactor: 0.55,
+          slowDuration: 2.2
+        },
+        {
+          tierName: 'Lỗ Đen Hấp Dẫn',
+          cost: 85,
+          damage: 44,
+          fireRate: 0.72,
+          range: 3.25,
+          projectileSpeed: 350,
+          splash: 1.75,
+          pullStrength: 46,
+          slowFactor: 0.45,
+          slowDuration: 2.6
+        },
+        {
+          tierName: 'Kỳ Dị Vũ Trụ',
+          cost: 125,
+          damage: 78,
+          fireRate: 0.82,
+          range: 3.65,
+          projectileSpeed: 380,
+          splash: 2.05,
+          pullStrength: 58,
+          slowFactor: 0.36,
+          slowDuration: 3.0
+        }
+      ]
     }
   };
 
-  const TOWER_ORDER = ['rose', 'icecream', 'fireworks', 'galaxy'];
+  const TOWER_ORDER = ['rose', 'icecream', 'fireworks', 'galaxy', 'laser', 'blackhole'];
 
   const ENEMIES = {
     piggy: {
