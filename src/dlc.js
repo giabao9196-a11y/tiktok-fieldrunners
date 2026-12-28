@@ -10,7 +10,7 @@
       id: 'cyber_expansion',
       name: 'Cyber Expansion Pack',
       price: '$1.99',
-      storeId: 'CYBER_EXPANSION_ADDON_ID',
+      storeId: '9P4955K6N44Q',
       offerToken: 'cyber_expansion_pack',
       summary: 'Mở rộng cơ chế chiến thuật: Cổng Dịch Chuyển, Ô Tăng Lực +30%, 2 Trụ mới & Map Editor chia sẻ mã.',
       items: [
