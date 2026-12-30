@@ -55,6 +55,70 @@ body {
   background: radial-gradient(ellipse at center, #24193c 0%, #0b0c17 74%);
 }
 
+.app-shell[data-map='citadel'] {
+  background: radial-gradient(ellipse at center, #182a4c 0%, #0a0f1d 74%);
+}
+
+.app-shell[data-map='colosseum'] {
+  background: radial-gradient(ellipse at center, #381d2c 0%, #110910 74%);
+}
+
+/* ==================== SUPPORTER THEMES ==================== */
+.app-shell[data-theme='cyberpunk'] {
+  --cyan: #00f5d4;
+  --gold: #ff4dff;
+  --emerald: #00f5d4;
+  --pink: #ff2e88;
+  --border-hi: rgba(0, 245, 212, 0.35);
+  background: radial-gradient(ellipse at center, #1d1244 0%, #080514 78%);
+}
+
+.app-shell[data-theme='cyberpunk'] .top-bar,
+.app-shell[data-theme='cyberpunk'] .hud-panel {
+  background: linear-gradient(180deg, rgba(28, 16, 62, 0.94) 0%, rgba(12, 8, 30, 0.98) 100%);
+  border-color: rgba(0, 245, 212, 0.38);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 12px rgba(255, 77, 255, 0.12);
+}
+
+.app-shell[data-theme='imperial'] {
+  --cyan: #ffd166;
+  --gold: #ffe066;
+  --emerald: #f59e0b;
+  --pink: #e63946;
+  --border-hi: rgba(255, 209, 102, 0.4);
+  background: radial-gradient(ellipse at center, #2d2211 0%, #0e0a05 78%);
+}
+
+.app-shell[data-theme='imperial'] .top-bar,
+.app-shell[data-theme='imperial'] .hud-panel {
+  background: linear-gradient(180deg, rgba(48, 36, 18, 0.95) 0%, rgba(20, 14, 7, 0.98) 100%);
+  border-color: rgba(255, 209, 102, 0.42);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 224, 130, 0.25);
+}
+
+.app-shell[data-theme='retro8bit'] {
+  --cyan: #38f9d7;
+  --gold: #ffe600;
+  --emerald: #4ade80;
+  --pink: #ff5c8a;
+  --border-hi: rgba(56, 249, 215, 0.48);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  background: radial-gradient(ellipse at center, #132c20 0%, #070d0a 78%);
+}
+
+.app-shell[data-theme='retro8bit'] .top-bar,
+.app-shell[data-theme='retro8bit'] .hud-panel,
+.app-shell[data-theme='retro8bit'] .tower-card,
+.app-shell[data-theme='retro8bit'] .btn {
+  border-radius: 4px;
+}
+
+.app-shell[data-theme='retro8bit'] .top-bar,
+.app-shell[data-theme='retro8bit'] .hud-panel {
+  background: #0d1b1e;
+  border: 2px solid #38f9d7;
+}
+
 /* ==================== TOP GAME BAR ==================== */
 .top-bar {
   display: flex;
@@ -118,6 +182,8 @@ body {
   background: linear-gradient(180deg, #252d42, #151a28);
   color: var(--text);
   border: 1px solid rgba(255, 255, 255, 0.2);
+  max-width: 132px;
+  text-overflow: ellipsis;
   border-radius: 8px;
   padding: 4px 5px;
   font-size: 10.5px;
@@ -347,7 +413,7 @@ body {
 /* ==================== BANNERS & OVERLAYS ==================== */
 .toast-banner {
   position: absolute;
-  top: 12px;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(15, 20, 32, 0.94);
@@ -633,10 +699,10 @@ body {
 /* ==================== BOTTOM TACTICAL DOCK ==================== */
 .bottom-hud {
   display: grid;
-  grid-template-columns: minmax(0, 2.38fr) minmax(0, 1.32fr) minmax(0, 0.66fr);
+  grid-template-columns: minmax(0, 2.38fr) minmax(0, 1.45fr) minmax(0, 0.56fr);
   gap: 7px;
   flex-shrink: 0;
-  height: 104px;
+  height: 108px;
 }
 
 .hud-panel {
@@ -811,9 +877,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   flex: 1;
   min-height: 0;
+  min-width: 0;
+}
+
+.inspector-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
   min-width: 0;
 }
 
@@ -824,24 +898,50 @@ body {
   flex-shrink: 0;
 }
 
+.inspector-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.inspector-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
 .inspector-name {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .inspector-stars {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--gold);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
 }
 
 .inspector-stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px 6px;
-  font-size: 10.5px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px 8px;
+  font-size: 10px;
   color: var(--muted);
   min-width: 0;
+}
+
+.inspector-stats span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .inspector-stats b {
@@ -853,6 +953,15 @@ body {
   flex-direction: column;
   gap: 3px;
   flex-shrink: 0;
+  width: 124px;
+}
+
+.inspector-actions .btn {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Wave preview */
@@ -1386,6 +1495,307 @@ body {
 }
 
 /* ==================== DLC v1.2.0 & MAP EDITOR ==================== */
+.tower-cards.seven-col {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.tower-cards.seven-col .tower-card {
+  gap: 3px;
+  padding: 3px 4px;
+}
+
+.tower-cards.seven-col .tower-card-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.tower-cards.seven-col .tower-card-name {
+  font-size: 9.5px;
+  padding-right: 10px;
+}
+
+.tower-cards.seven-col .tower-card-role {
+  font-size: 8px;
+}
+
+.tower-cards.seven-col .tower-card-cost {
+  font-size: 9px;
+}
+
+.inspector-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.btn-xxs {
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  line-height: 1.3;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ==================== DLC v1.3.0 & START OVERLAY ==================== */
+.top-bar .stat-pill {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.top-bar .controls-group .btn {
+  padding: 4px 7px;
+  font-size: 11px;
+}
+
+.top-bar .diff-badge {
+  white-space: nowrap;
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+.start-card {
+  width: min(760px, 100%);
+  padding: 11px 16px;
+}
+
+.start-card .title-emblem {
+  width: 44px;
+  height: 44px;
+}
+
+.start-card .overlay-desc {
+  margin-bottom: 6px;
+  font-size: 11.5px;
+}
+
+.map-cards.four-col {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.map-cards.four-col .map-thumb {
+  height: 40px;
+}
+
+.map-cards.four-col .map-card-meta {
+  padding: 3px 5px;
+}
+
+.map-cards.four-col .map-card-title {
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-cards.four-col .map-card-sub {
+  font-size: 8.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.start-controls-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.mode-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.start-controls-row .diff-pills {
+  gap: 6px;
+  margin-bottom: 0;
+}
+
+.start-controls-row .diff-pill {
+  padding: 5px 8px;
+}
+
+.inline-dlc {
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 900;
+  padding: 0 4px;
+  margin-left: 3px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ffb703, #fe2c55);
+  color: #0b0d14;
+  vertical-align: middle;
+}
+
+.diff-pill.dlc-locked strong {
+  color: #e2c992;
+}
+
+.dlc-store-card {
+  width: min(880px, 96vw);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.dlc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dlc-card {
+  background: rgba(13, 17, 28, 0.85);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dlc-card.featured {
+  border-color: rgba(255, 209, 102, 0.72);
+  background: linear-gradient(180deg, rgba(46, 36, 18, 0.72), rgba(14, 18, 28, 0.92));
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.16);
+}
+
+.dlc-card.focused {
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(37, 244, 238, 0.28);
+}
+
+.dlc-card.owned {
+  border-color: rgba(47, 230, 130, 0.55);
+}
+
+.dlc-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dlc-card-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.dlc-card-tag {
+  display: inline-block;
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  margin-left: 5px;
+  border-radius: 4px;
+  background: rgba(255, 209, 102, 0.2);
+  border: 1px solid rgba(255, 209, 102, 0.55);
+  color: var(--gold);
+  vertical-align: middle;
+}
+
+.dlc-card-summary {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.dlc-card-items {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #dce4f5;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dlc-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dlc-card-price {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.setting-select {
+  background: #0d1220;
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+  max-width: 210px;
+}
+
+.blueprint-save-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blueprint-name-input {
+  flex: 1;
+  width: auto;
+}
+
+.blueprint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.blueprint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(13, 17, 28, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.blueprint-row-meta {
+  min-width: 0;
+}
+
+.blueprint-row-meta strong {
+  display: block;
+  font-size: 12.5px;
+}
+
+.blueprint-row-meta small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.blueprint-row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .map-cards.five-col {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

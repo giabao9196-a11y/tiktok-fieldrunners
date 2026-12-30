@@ -6,7 +6,8 @@
   const KEYS = {
     SETTINGS: 'tfr_settings_v2',
     SCORES: 'tfr_scores_v2',
-    SKINS: 'tfr_skins_v2'
+    SKINS: 'tfr_skins_v2',
+    BLUEPRINTS: 'tfr_blueprints_v1'
   };
 
   const DEFAULT_SETTINGS = {
@@ -18,7 +19,8 @@
     screenShake: true,
     showStory: true,
     difficulty: 'normal',
-    mapId: 'grasslands'
+    mapId: 'grasslands',
+    theme: 'default'
   };
 
   function safeReadJson(key, fallback) {
@@ -137,6 +139,33 @@
     return safeWriteJson(KEYS.SKINS, { tower: {}, enemy: {} });
   }
 
+  function loadBlueprints() {
+    const data = safeReadJson(KEYS.BLUEPRINTS, []);
+    return Array.isArray(data) ? data : [];
+  }
+
+  function saveBlueprint(entry) {
+    const list = loadBlueprints();
+    if (!entry || !Array.isArray(entry.towers)) return list;
+    const item = {
+      id: entry.id || 'bp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      name: String(entry.name || 'Sơ đồ mê cung').slice(0, 32),
+      mapId: String(entry.mapId || 'grasslands'),
+      towers: entry.towers.map((t) => ({ type: t.type, gx: t.gx, gy: t.gy })),
+      createdAt: new Date().toISOString()
+    };
+    list.unshift(item);
+    if (list.length > 8) list.length = 8;
+    safeWriteJson(KEYS.BLUEPRINTS, list);
+    return list;
+  }
+
+  function deleteBlueprint(id) {
+    const list = loadBlueprints().filter((b) => b.id !== id);
+    safeWriteJson(KEYS.BLUEPRINTS, list);
+    return list;
+  }
+
   TFR.Storage = {
     DEFAULT_SETTINGS,
     loadSettings,
@@ -146,6 +175,9 @@
     clearScores,
     loadCustomSkins,
     saveCustomSkinDataUrl,
-    clearSavedSkins
+    clearSavedSkins,
+    loadBlueprints,
+    saveBlueprint,
+    deleteBlueprint
   };
 })(typeof window !== 'undefined' ? window : globalThis);

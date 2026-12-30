@@ -29,6 +29,8 @@
             <option value="studio">Sân Khấu PK</option>
             <option value="portal">Cổng Dịch Chuyển (DLC)</option>
             <option value="lava">Vực Nham Thạch (DLC)</option>
+            <option value="citadel">Tứ Trụ Vây Hãm (DLC)</option>
+            <option value="colosseum">Đấu Trường Huyền Thoại (DLC)</option>
           </select>
           <span id="diffBadge" class="diff-badge normal" title="Độ khó hiện tại">Thường</span>
         </div>
@@ -104,7 +106,7 @@
             </p>
 
             <div class="start-section-label">Chọn Chiến Trường</div>
-            <div id="startMapCards" class="map-cards five-col">
+            <div id="startMapCards" class="map-cards four-col">
               <button type="button" class="map-card active" data-map="grasslands">
                 <img src="assets/maps/grasslands.jpg" alt="Sân Cỏ Cổ Điển" class="map-thumb" />
                 <div class="map-card-meta">
@@ -142,26 +144,59 @@
                   <div class="map-card-sub">6 Ô Tăng Lực +30% DMG</div>
                 </div>
               </button>
+              <button type="button" class="map-card dlc-locked" data-map="citadel">
+                <span class="dlc-tag">DLC</span>
+                <img src="assets/maps/citadel.jpg" alt="Tứ Trụ Vây Hãm" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Tứ Trụ Vây Hãm</div>
+                  <div class="map-card-sub">4 cổng vây tâm • +20%</div>
+                </div>
+              </button>
+              <button type="button" class="map-card dlc-locked" data-map="colosseum">
+                <span class="dlc-tag">DLC</span>
+                <img src="assets/maps/colosseum.jpg" alt="Đấu Trường Huyền Thoại" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Đấu Trường Huyền Thoại</div>
+                  <div class="map-card-sub">2 làn hội tụ • Boss Arena</div>
+                </div>
+              </button>
             </div>
 
-            <div class="start-section-label">Chọn Độ Khó</div>
-            <div id="startDiffCards" class="diff-pills">
-              <button type="button" class="diff-pill" data-diff="easy">
-                <strong>Dễ</strong>
-                <span>130 Xu • 25 Tim • Quái nhẹ</span>
-              </button>
-              <button type="button" class="diff-pill active" data-diff="normal">
-                <strong>Thường</strong>
-                <span>100 Xu • 20 Tim • Chuẩn Mê Cung</span>
-              </button>
-              <button type="button" class="diff-pill" data-diff="hard">
-                <strong>Khó</strong>
-                <span>85 Xu • 12 Tim • x1.5 Điểm</span>
-              </button>
+            <div class="start-controls-row">
+              <div class="start-control-col">
+                <div class="start-section-label">Chế Độ Chơi</div>
+                <div id="startModeCards" class="mode-pills">
+                  <button type="button" class="diff-pill active" data-mode="campaign">
+                    <strong>Chiến Dịch</strong>
+                    <span>30 Wave • Cốt truyện</span>
+                  </button>
+                  <button type="button" class="diff-pill dlc-locked" data-mode="bossrush">
+                    <strong>Boss Rush <em class="inline-dlc">DLC</em></strong>
+                    <span>10 Wave toàn Boss</span>
+                  </button>
+                </div>
+              </div>
+              <div class="start-control-col">
+                <div class="start-section-label">Chọn Độ Khó</div>
+                <div id="startDiffCards" class="diff-pills">
+                  <button type="button" class="diff-pill" data-diff="easy">
+                    <strong>Dễ</strong>
+                    <span>130 Xu • 25 Tim</span>
+                  </button>
+                  <button type="button" class="diff-pill active" data-diff="normal">
+                    <strong>Thường</strong>
+                    <span>100 Xu • 20 Tim</span>
+                  </button>
+                  <button type="button" class="diff-pill" data-diff="hard">
+                    <strong>Khó</strong>
+                    <span>85 Xu • 12 Tim • x1.5</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div class="tips-row">
-              <span>Phím <b>1–6</b>: Chọn trụ</span>
+              <span>Phím <b>1–7</b>: Chọn trụ</span>
               <span>Phím <b>U</b>: Nâng cấp</span>
               <span>Phím <b>S</b>: Bán trụ</span>
               <span>Phím <b>Space</b>: Tạm dừng</span>
@@ -232,24 +267,29 @@
     <!-- BOTTOM TACTICAL GAME DOCK -->
     <footer class="bottom-hud">
       <section class="hud-panel build-panel">
-        <div class="panel-heading">Kho Trụ Quà Live <small>(Phím 1–6 • 5–6 DLC)</small></div>
-        <div id="towerCards" class="tower-cards six-col"></div>
+        <div class="panel-heading">Kho Trụ Quà Live <small>(Phím 1–7 • 5–7 DLC)</small></div>
+        <div id="towerCards" class="tower-cards seven-col"></div>
       </section>
 
       <section class="hud-panel inspector-panel">
-        <div class="panel-heading">Chỉ Huy Trụ</div>
+        <div class="panel-heading inspector-heading-row">
+          <span>Chỉ Huy Trụ</span>
+          <button id="btnBlueprints" type="button" class="btn btn-steel btn-xxs" title="Lưu & Nạp sơ đồ mê cung (Supporter Bundle)">Sơ đồ</button>
+        </div>
         <div id="inspectorEmpty" class="inspector-empty">
           Click trụ trên sân để đổi mục tiêu, nâng cấp hoặc bán (+70% Xu). Chuột phải / Esc để huỷ.
         </div>
         <div id="inspectorBody" class="inspector-body hidden">
-          <div class="inspector-head">
-            <canvas id="inspectorIcon" width="42" height="42"></canvas>
-            <div>
-              <div id="inspectorName" class="inspector-name"></div>
-              <div id="inspectorStars" class="inspector-stars"></div>
+          <div class="inspector-left">
+            <canvas id="inspectorIcon" width="38" height="38"></canvas>
+            <div class="inspector-info-col">
+              <div class="inspector-title-row">
+                <div id="inspectorName" class="inspector-name"></div>
+                <div id="inspectorStars" class="inspector-stars"></div>
+              </div>
+              <div id="inspectorStats" class="inspector-stats"></div>
             </div>
           </div>
-          <div id="inspectorStats" class="inspector-stats"></div>
           <div class="inspector-actions">
             <button id="btnTargetMode" type="button" class="btn btn-steel btn-xs">Mục tiêu: Gần đích</button>
             <button id="btnUpgrade" type="button" class="btn btn-go btn-xs">Nâng cấp</button>
@@ -336,6 +376,18 @@
         </label>
         <div class="setting-row">
           <div>
+            <strong>Giao diện &amp; Nhạc nền (Theme)</strong>
+            <small>Đổi phong cách HUD và giai điệu nhạc nền (3 theme DLC)</small>
+          </div>
+          <select id="selTheme" class="setting-select" aria-label="Chọn giao diện và nhạc nền">
+            <option value="default">Mặc định (Live Neon)</option>
+            <option value="cyberpunk">Cyberpunk Neon (DLC)</option>
+            <option value="imperial">Hoàng Kim Đế Vương (DLC)</option>
+            <option value="retro8bit">Retro 8-Bit Pixel (DLC)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
             <strong>Hiện cốt truyện trước màn chơi</strong>
             <small>Mở đoạn hội thoại giới thiệu nhiệm vụ khi vào bản đồ mới</small>
           </div>
@@ -368,27 +420,38 @@
     </div>
   </div>
 
-  <!-- DLC STORE MODAL -->
-  <div id="dlcModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Gói mở rộng DLC">
-    <div class="modal-card modal-card-sm">
+  <!-- DLC STORE MODAL (4 PACKS) -->
+  <div id="dlcModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Cửa hàng gói mở rộng DLC">
+    <div class="modal-card dlc-store-card">
       <div class="modal-header">
         <div>
-          <h3>Cyber Expansion Pack <span id="dlcStatusBadge" class="dlc-badge locked">$1.99</span></h3>
-          <p id="dlcStatusMsg">Mua một lần duy nhất trên Microsoft Store để mở khóa vĩnh viễn.</p>
+          <h3>Cửa hàng DLC — Live Gift Field Defense <span id="dlcStatusBadge" class="dlc-badge locked">0 / 4 Gói</span></h3>
+          <p id="dlcStatusMsg">Chọn gói mở rộng rời hoặc Complete Supporter Bundle để mở khóa vĩnh viễn toàn bộ.</p>
         </div>
         <button id="btnCloseDlc" type="button" class="btn btn-steel btn-sm">Đóng</button>
       </div>
-      <ul class="dlc-list">
-        <li><b>Bản đồ Cổng Dịch Chuyển:</b> 2 cặp cổng A/B nối mê cung liên hoàn</li>
-        <li><b>Bản đồ Vực Nham Thạch:</b> 6 Ô Tăng Lực (+30% DMG / +15% tầm)</li>
-        <li><b>2 Trụ mới (3 cấp):</b> Laser Xuyên Phá (5) &amp; Hố Đen hút gom (6)</li>
-        <li><b>2 Chương cốt truyện mới:</b> Chương 4 &amp; Chương 5</li>
-        <li><b>Map Editor:</b> Tự vẽ map 18×11 &amp; xuất/nhập mã <code>LGFD1</code></li>
-      </ul>
+      <div id="dlcGrid" class="dlc-grid"></div>
       <div class="dlc-actions">
-        <button id="btnBuyDlc" type="button" class="btn btn-go">Mua trên Microsoft Store ($1.99)</button>
-        <button id="btnPreviewDlc" type="button" class="btn btn-cyan">Chơi Thử (Dev Preview)</button>
+        <button id="btnPreviewDlc" type="button" class="btn btn-cyan btn-sm">Chơi Thử Tất Cả (Dev Preview)</button>
       </div>
+    </div>
+  </div>
+
+  <!-- BLUEPRINT MODAL -->
+  <div id="blueprintModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Sơ đồ mê cung">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h3>Sơ Đồ Mê Cung (Blueprints)</h3>
+          <p>Lưu vị trí các trụ hiện tại và nạp nhanh ở trận mới (theo số Xu đang có).</p>
+        </div>
+        <button id="btnCloseBlueprint" type="button" class="btn btn-steel btn-sm">Đóng</button>
+      </div>
+      <div class="blueprint-save-row">
+        <input id="bpNameInput" type="text" class="ed-input blueprint-name-input" placeholder="Tên sơ đồ (vd: Mê cung ziczac)" maxlength="32" />
+        <button id="btnSaveBlueprint" type="button" class="btn btn-go btn-sm">Lưu sơ đồ hiện tại</button>
+      </div>
+      <div id="blueprintList" class="blueprint-list"></div>
     </div>
   </div>
 

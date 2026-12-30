@@ -1,4 +1,4 @@
-const CACHE_NAME = 'live-gift-defense-v2';
+const CACHE_NAME = 'live-gift-defense-v3';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -20,7 +20,9 @@ const APP_SHELL_ASSETS = [
   './assets/maps/crossroads.jpg',
   './assets/maps/studio.jpg',
   './assets/maps/portal.jpg',
-  './assets/maps/lava.jpg'
+  './assets/maps/lava.jpg',
+  './assets/maps/citadel.jpg',
+  './assets/maps/colosseum.jpg'
 ];
 
 self.addEventListener('install', (event) => {

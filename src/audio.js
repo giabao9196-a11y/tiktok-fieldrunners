@@ -8,6 +8,53 @@
   const BOSS_BASS = [130.81, 130.81, 146.83, 155.56, 174.61, 155.56, 196.0, 233.08];
   const BOSS_ARP = [523.25, 392.0, 466.16, 622.25, 523.25, 466.16, 587.33, 698.46];
 
+  const THEME_MUSIC = {
+    default: {
+      tempoMs: 220,
+      bassWave: 'triangle',
+      arpWave: 'sine',
+      bass: NORMAL_BASS,
+      arp: NORMAL_ARP,
+      bossBass: BOSS_BASS,
+      bossArp: BOSS_ARP,
+      bassVol: 0.065,
+      arpVol: 0.038
+    },
+    cyberpunk: {
+      tempoMs: 175,
+      bassWave: 'sawtooth',
+      arpWave: 'triangle',
+      bass: [110.0, 110.0, 130.81, 110.0, 146.83, 130.81, 164.81, 146.83],
+      arp: [440.0, 523.25, 659.25, 880.0, 659.25, 587.33, 523.25, 783.99],
+      bossBass: [82.41, 82.41, 98.0, 110.0, 82.41, 123.47, 110.0, 98.0],
+      bossArp: [659.25, 783.99, 880.0, 987.77, 880.0, 783.99, 659.25, 587.33],
+      bassVol: 0.042,
+      arpVol: 0.04
+    },
+    imperial: {
+      tempoMs: 215,
+      bassWave: 'triangle',
+      arpWave: 'sine',
+      bass: [146.83, 0, 146.83, 164.81, 196.0, 0, 220.0, 196.0],
+      arp: [587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 440.0],
+      bossBass: [110.0, 110.0, 146.83, 164.81, 146.83, 196.0, 164.81, 146.83],
+      bossArp: [880.0, 783.99, 659.25, 587.33, 659.25, 783.99, 880.0, 1046.5],
+      bassVol: 0.068,
+      arpVol: 0.042
+    },
+    retro8bit: {
+      tempoMs: 155,
+      bassWave: 'triangle',
+      arpWave: 'square',
+      bass: [130.81, 196.0, 130.81, 196.0, 174.61, 220.0, 196.0, 246.94],
+      arp: [523.25, 659.25, 783.99, 659.25, 698.46, 880.0, 783.99, 1046.5],
+      bossBass: [110.0, 164.81, 110.0, 174.61, 110.0, 196.0, 164.81, 130.81],
+      bossArp: [659.25, 622.25, 659.25, 783.99, 880.0, 783.99, 659.25, 523.25],
+      bassVol: 0.055,
+      arpVol: 0.022
+    }
+  };
+
   class SoundManager {
     constructor() {
       this.ctx = null;
@@ -20,6 +67,7 @@
       this.bgmShouldPlay = false;
       this.bgmStep = 0;
       this.bossIntensity = false;
+      this.theme = 'default';
     }
 
     ensureContext() {
@@ -80,9 +128,22 @@
       this.bossIntensity = !!isBoss;
     }
 
+    setThemeMusic(themeId) {
+      const next = THEME_MUSIC[themeId] ? themeId : 'default';
+      if (this.theme === next) return;
+      this.theme = next;
+      if (this.bgmInterval) {
+        this._clearBgmTimer();
+        if (this.bgmShouldPlay && !this.muted && this.bgmVolume > 0) {
+          this._ensureBgmTimer();
+        }
+      }
+    }
+
     _ensureBgmTimer() {
       if (this.bgmInterval) return;
-      this.bgmInterval = setInterval(() => this._tickBgm(), 220);
+      const profile = THEME_MUSIC[this.theme] || THEME_MUSIC.default;
+      this.bgmInterval = setInterval(() => this._tickBgm(), profile.tempoMs);
     }
 
     _clearBgmTimer() {
@@ -97,18 +158,19 @@
       const ctx = this.ctx;
       if (!ctx || ctx.state !== 'running') return;
 
+      const profile = THEME_MUSIC[this.theme] || THEME_MUSIC.default;
       const idx = this.bgmStep % 8;
-      const bassTable = this.bossIntensity ? BOSS_BASS : NORMAL_BASS;
-      const arpTable = this.bossIntensity ? BOSS_ARP : NORMAL_ARP;
+      const bassTable = this.bossIntensity ? profile.bossBass : profile.bass;
+      const arpTable = this.bossIntensity ? profile.bossArp : profile.arp;
       const bassFreq = bassTable[idx];
       const arpFreq = arpTable[(this.bgmStep + (this.bossIntensity ? 2 : 0)) % 8];
 
       const v = this.bgmVolume;
       if (bassFreq > 0) {
-        this._rawTone(bassFreq, bassFreq * 0.98, 0.16, 'triangle', 0.065 * v, 0);
+        this._rawTone(bassFreq, bassFreq * 0.98, 0.14, profile.bassWave, profile.bassVol * v, 0);
       }
-      if (arpFreq > 0 && (this.bossIntensity || idx % 2 === 0)) {
-        this._rawTone(arpFreq, arpFreq, 0.12, 'sine', 0.038 * v, 0.02);
+      if (arpFreq > 0 && (this.bossIntensity || this.theme === 'retro8bit' || this.theme === 'cyberpunk' || idx % 2 === 0)) {
+        this._rawTone(arpFreq, arpFreq, 0.1, profile.arpWave, profile.arpVol * v, 0.02);
       }
 
       this.bgmStep++;
@@ -234,6 +296,18 @@
       this.tone(220, 293, 0.18, 'sawtooth', 0.07);
       this.tone(293, 392, 0.22, 'sawtooth', 0.07, 0.14);
       this.tone(392, 523, 0.3, 'triangle', 0.09, 0.28);
+    }
+
+    playStun() {
+      if (!this.canThrottle('stun', 180)) return;
+      this.noise(0.2, 0.09, 520);
+      this.tone(320, 95, 0.26, 'sawtooth', 0.08);
+    }
+
+    playShield() {
+      if (!this.canThrottle('shield', 180)) return;
+      this.tone(620, 1240, 0.2, 'sine', 0.07);
+      this.tone(940, 1480, 0.22, 'triangle', 0.05, 0.06);
     }
 
     playVictory() {

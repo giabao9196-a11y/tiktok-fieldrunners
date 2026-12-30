@@ -173,6 +173,73 @@
           text: 'Ưu tiên đặt Ngân Hà, Pháo Hoa và Laser Xuyên vào đúng 6 Ô Tăng Lực vàng rực — trận chiến bắt đầu!'
         }
       ]
+    },
+    citadel: {
+      chapterBadge: 'CHƯƠNG 6 • DLC MYTHIC ARSENAL',
+      chapterTitle: 'Pháo Đài Trung Tâm',
+      missionTip: 'Nhiệm vụ: Bảo vệ Lõi Live ở trung tâm từ cả 4 hướng! Đặt Trụ Sóng Âm (7) và tiến hóa Cấp 4 Huyền Thoại!',
+      victoryQuote: '“Pháo Đài Tứ Trụ vẫn đứng vững trước vòng vây — sức mạnh Huyền Thoại đã thức tỉnh!”',
+      slides: [
+        {
+          speaker: 'Nhạc Trưởng Sóng Âm',
+          role: 'Trụ Hỗ Trợ Aura (Phím 7)',
+          side: 'ally',
+          portraitCategory: 'tower',
+          portraitId: 'sonic',
+          portraitLevel: 3,
+          text: 'Cảnh báo tứ phía! Quái đang tấn công đồng thời từ Bắc, Nam, Đông và Tây thẳng vào Lõi Live trung tâm! Đặt ta cạnh cụm trụ chủ lực để buff tốc độ bắn và tầm!'
+        },
+        {
+          speaker: 'Rồng Lửa Neon',
+          role: 'Boss Bộ • Choáng Trụ',
+          side: 'boss',
+          portraitCategory: 'enemy',
+          portraitId: 'firedragon',
+          text: 'KHÈÈÈ! Bốn mặt đều là điểm yếu của các ngươi — ta sẽ nung chảy pháo đài này thành tro bụi!'
+        },
+        {
+          speaker: 'Nữ Hoàng Hoa Hồng',
+          role: 'Tiến Hóa Cấp 4 Huyền Thoại',
+          side: 'ally',
+          portraitCategory: 'tower',
+          portraitId: 'rose',
+          portraitLevel: 4,
+          text: 'Kho vũ khí Mythic đã mở khóa! Nâng cấp trụ lên Cấp 4 Huyền Thoại kết hợp 4 Ô Tăng Lực +20% quanh lõi để bẻ gãy mọi mũi tiến công!'
+        }
+      ]
+    },
+    colosseum: {
+      chapterBadge: 'CHƯƠNG 7 • DLC BOSS RUSH & LEGENDS',
+      chapterTitle: 'Đấu Trường Huyền Thoại',
+      missionTip: 'Nhiệm vụ: Sẵn sàng đối đầu Rồng Lửa Neon (choáng trụ) và Phượng Hoàng Băng (Giáp Băng + gọi UFO)!',
+      victoryQuote: '“Huyền thoại Đấu Trường thuộc về bạn — mọi Siêu Boss đều đã gục ngã!”',
+      slides: [
+        {
+          speaker: 'Rồng Lửa Neon',
+          role: 'Boss Quà Khủng 59,999 Xu',
+          side: 'boss',
+          portraitCategory: 'enemy',
+          portraitId: 'firedragon',
+          text: 'Bước vào Đấu Trường Huyền Thoại là chấp nhận thiêu rụi! Bão Lửa của ta sẽ khóa cứng các trụ ở gần mỗi vài giây!'
+        },
+        {
+          speaker: 'Phượng Hoàng Băng',
+          role: 'Mega Boss Bay 79,999 Xu',
+          side: 'boss',
+          portraitCategory: 'enemy',
+          portraitId: 'icephoenix',
+          text: 'Và khi ta vỗ cánh, Giáp Băng vĩnh cửu cùng phi đội Đĩa Bay UFO sẽ tràn ngập bầu trời! Ngươi chống nổi bao nhiêu Wave?'
+        },
+        {
+          speaker: 'Nhạc Trưởng Cộng Hưởng',
+          role: 'Sóng Âm Cấp 4 Huyền Thoại',
+          side: 'ally',
+          portraitCategory: 'tower',
+          portraitId: 'sonic',
+          portraitLevel: 4,
+          text: 'Tập trung hỏa lực vào 3 Bệ Vô Địch +25%, dàn trải trụ để không bị choáng cùng lúc — hạ gục toàn bộ Tứ Đại Boss nào!'
+        }
+      ]
     }
   };
 

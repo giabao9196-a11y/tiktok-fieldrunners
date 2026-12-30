@@ -2,7 +2,7 @@
   'use strict';
 
   const TFR = (global.TFR = global.TFR || {});
-  const { GRID, ECONOMY, DIFFICULTIES, DIFFICULTY_ORDER, MAPS, MAP_ORDER, TOWERS, TOWER_ORDER, ENEMIES, ENEMY_ORDER, STORY } = TFR;
+  const { GRID, ECONOMY, THEMES, DIFFICULTIES, DIFFICULTY_ORDER, MAPS, MAP_ORDER, TOWERS, TOWER_ORDER, ENEMIES, ENEMY_ORDER, STORY } = TFR;
   const PF = TFR.Pathfinding;
   const Sprites = TFR.Sprites;
   const Audio = TFR.audio;
@@ -10,9 +10,9 @@
 
   const TARGET_MODES = ['closest', 'strongest', 'weakest'];
   const TARGET_MODE_LABELS = {
-    closest: 'Mục tiêu: Gần đích',
-    strongest: 'Mục tiêu: Máu cao',
-    weakest: 'Mục tiêu: Máu thấp'
+    closest: 'Mục tiêu: Gần',
+    strongest: 'Mục tiêu: Mạnh',
+    weakest: 'Mục tiêu: Yếu'
   };
 
   function distSq(ax, ay, bx, by) {
@@ -55,6 +55,8 @@
 
       this.mapId = MAPS[this.settings.mapId] ? this.settings.mapId : 'grasslands';
       this.difficulty = DIFFICULTIES[this.settings.difficulty] ? this.settings.difficulty : 'normal';
+      this.gameMode = 'campaign'; // 'campaign' | 'bossrush'
+      this.theme = THEMES && THEMES[this.settings.theme] ? this.settings.theme : 'default';
       this.map = MAPS[this.mapId];
 
       this.mapImages = {};
@@ -137,8 +139,11 @@
       });
       if (TFR.DLC && typeof TFR.DLC.refreshEntitlements === 'function') {
         TFR.DLC.refreshEntitlements().then(() => {
+          this.applyTheme(this.theme, true);
           this.refreshDlcLocksUI();
         });
+      } else {
+        this.applyTheme(this.theme, true);
       }
       this.resetGameState(this.mapId, true);
       window.addEventListener('load', () => this.setupCanvas());
@@ -194,6 +199,7 @@
         startOverlay: document.getElementById('startOverlay'),
         btnStartPlay: document.getElementById('btnStartPlay'),
         startMapCards: document.getElementById('startMapCards'),
+        startModeCards: document.getElementById('startModeCards'),
         startDiffCards: document.getElementById('startDiffCards'),
         storyOverlay: document.getElementById('storyOverlay'),
         storyChapterBadge: document.getElementById('storyChapterBadge'),
@@ -228,6 +234,7 @@
         chkShowGrid: document.getElementById('chkShowGrid'),
         chkScreenShake: document.getElementById('chkScreenShake'),
         chkShowStory: document.getElementById('chkShowStory'),
+        selTheme: document.getElementById('selTheme'),
         btnReplayStory: document.getElementById('btnReplayStory'),
         btnCloseSettings: document.getElementById('btnCloseSettings'),
         scoresModal: document.getElementById('scoresModal'),
@@ -236,11 +243,17 @@
         btnClearScores: document.getElementById('btnClearScores'),
         btnCloseScores: document.getElementById('btnCloseScores'),
         dlcModal: document.getElementById('dlcModal'),
+        dlcGrid: document.getElementById('dlcGrid'),
         btnCloseDlc: document.getElementById('btnCloseDlc'),
-        btnBuyDlc: document.getElementById('btnBuyDlc'),
         btnPreviewDlc: document.getElementById('btnPreviewDlc'),
         dlcStatusBadge: document.getElementById('dlcStatusBadge'),
-        dlcStatusMsg: document.getElementById('dlcStatusMsg')
+        dlcStatusMsg: document.getElementById('dlcStatusMsg'),
+        btnBlueprints: document.getElementById('btnBlueprints'),
+        blueprintModal: document.getElementById('blueprintModal'),
+        btnCloseBlueprint: document.getElementById('btnCloseBlueprint'),
+        bpNameInput: document.getElementById('bpNameInput'),
+        btnSaveBlueprint: document.getElementById('btnSaveBlueprint'),
+        blueprintList: document.getElementById('blueprintList')
       };
     }
 
@@ -393,6 +406,12 @@
         this.persistSettings({ showStory: this.showStory });
       });
 
+      if (this.dom.selTheme) {
+        this.dom.selTheme.addEventListener('change', (e) => {
+          this.applyTheme(e.target.value, false);
+        });
+      }
+
       this.dom.btnReplayStory.addEventListener('click', () => {
         this.dom.settingsModal.classList.add('hidden');
         this.dom.startOverlay.classList.add('hidden');
@@ -416,11 +435,19 @@
       if (this.dom.btnCloseDlc) {
         this.dom.btnCloseDlc.addEventListener('click', () => this.dom.dlcModal.classList.add('hidden'));
       }
-      if (this.dom.btnBuyDlc) {
-        this.dom.btnBuyDlc.addEventListener('click', () => this.handleBuyDlc('cyber_expansion'));
-      }
       if (this.dom.btnPreviewDlc) {
-        this.dom.btnPreviewDlc.addEventListener('click', () => this.handleTogglePreviewDlc('cyber_expansion'));
+        this.dom.btnPreviewDlc.addEventListener('click', () => this.handleTogglePreviewDlc());
+      }
+
+      // Blueprint modal
+      if (this.dom.btnBlueprints) {
+        this.dom.btnBlueprints.addEventListener('click', () => this.openBlueprintModal());
+      }
+      if (this.dom.btnCloseBlueprint) {
+        this.dom.btnCloseBlueprint.addEventListener('click', () => this.dom.blueprintModal.classList.add('hidden'));
+      }
+      if (this.dom.btnSaveBlueprint) {
+        this.dom.btnSaveBlueprint.addEventListener('click', () => this.saveCurrentBlueprint());
       }
 
       // Map Editor modal button
@@ -457,6 +484,16 @@
         });
       }
 
+      // Start overlay game mode pills
+      if (this.dom.startModeCards) {
+        this.dom.startModeCards.querySelectorAll('.diff-pill').forEach((pill) => {
+          pill.addEventListener('click', () => {
+            const modeId = pill.getAttribute('data-mode');
+            this.selectGameMode(modeId);
+          });
+        });
+      }
+
       // Start overlay difficulty pills
       if (this.dom.startDiffCards) {
         this.dom.startDiffCards.querySelectorAll('.diff-pill').forEach((pill) => {
@@ -484,6 +521,7 @@
       this.dom.chkShowGrid.checked = this.showGrid;
       this.dom.chkScreenShake.checked = this.screenShake;
       this.dom.chkShowStory.checked = this.showStory;
+      if (this.dom.selTheme) this.dom.selTheme.value = this.theme;
     }
 
     syncStartSelectionUI() {
@@ -493,16 +531,24 @@
           card.classList.toggle('active', card.getAttribute('data-map') === this.mapId);
         });
       }
+      if (this.dom.startModeCards) {
+        this.dom.startModeCards.querySelectorAll('.diff-pill').forEach((pill) => {
+          pill.classList.toggle('active', pill.getAttribute('data-mode') === this.gameMode);
+        });
+      }
       if (this.dom.startDiffCards) {
         this.dom.startDiffCards.querySelectorAll('.diff-pill').forEach((pill) => {
           pill.classList.toggle('active', pill.getAttribute('data-diff') === this.difficulty);
         });
       }
       const dDef = DIFFICULTIES[this.difficulty];
-      this.dom.diffBadge.textContent = dDef.name;
+      this.dom.diffBadge.textContent = this.gameMode === 'bossrush' ? `${dDef.name}•BR` : dDef.name;
       this.dom.diffBadge.className = `diff-badge ${this.difficulty}`;
       const shell = document.querySelector('.app-shell');
-      if (shell) shell.setAttribute('data-map', this.mapId);
+      if (shell) {
+        shell.setAttribute('data-map', this.mapId);
+        shell.setAttribute('data-theme', this.theme);
+      }
     }
 
     handleKeyDown(e) {
@@ -527,6 +573,10 @@
           this.dom.dlcModal.classList.add('hidden');
           return;
         }
+        if (this.dom.blueprintModal && !this.dom.blueprintModal.classList.contains('hidden')) {
+          this.dom.blueprintModal.classList.add('hidden');
+          return;
+        }
         const edModal = document.getElementById('editorModal');
         if (edModal && !edModal.classList.contains('hidden')) {
           edModal.classList.add('hidden');
@@ -545,6 +595,7 @@
         !this.dom.settingsModal.classList.contains('hidden') ||
         !this.dom.scoresModal.classList.contains('hidden') ||
         (this.dom.dlcModal && !this.dom.dlcModal.classList.contains('hidden')) ||
+        (this.dom.blueprintModal && !this.dom.blueprintModal.classList.contains('hidden')) ||
         (document.getElementById('editorModal') && !document.getElementById('editorModal').classList.contains('hidden'))
       ) {
         return;
@@ -567,6 +618,7 @@
       else if (e.key === '4') this.toggleBuildTower('galaxy');
       else if (e.key === '5') this.toggleBuildTower('laser');
       else if (e.key === '6') this.toggleBuildTower('blackhole');
+      else if (e.key === '7') this.toggleBuildTower('sonic');
       else if (e.key === 'u' || e.key === 'U') this.upgradeSelectedTower();
       else if (e.key === 's' || e.key === 'S' || e.key === 'Delete' || e.key === 'Backspace') {
         if (this.selectedTower) {
@@ -586,70 +638,157 @@
       return !!(TFR.DLC && TFR.DLC.isUnlocked(dlcId));
     }
 
-    openDlcModal(noticeMsg) {
-      if (!this.dom.dlcModal) return;
-      const st = TFR.DLC ? TFR.DLC.getState() : { packaged: false, owned: [], previewUnlocked: false };
-      const unlocked = this.isDlcUnlocked('cyber_expansion');
-      const owned = TFR.DLC && TFR.DLC.isOwnedFromStore('cyber_expansion');
+    getMaxWave() {
+      return this.gameMode === 'bossrush' ? ECONOMY.BOSS_RUSH_MAX_WAVE : ECONOMY.MAX_WAVE;
+    }
+
+    selectGameMode(modeId) {
+      if (modeId === 'bossrush' && !this.isDlcUnlocked('boss_rush')) {
+        this.openDlcModal('Chế độ Boss Rush thuộc gói Boss Rush & Legends Pack ($2.49)!', 'boss_rush');
+        return;
+      }
+      this.gameMode = modeId === 'bossrush' ? 'bossrush' : 'campaign';
+      this.syncStartSelectionUI();
+      if (this.status === 'menu') {
+        this.resetGameState(this.mapId, true);
+      }
+    }
+
+    applyTheme(themeId, silent) {
+      const target = THEMES && THEMES[themeId] ? THEMES[themeId] : null;
+      let nextId = target ? target.id : 'default';
+      if (target && target.dlc && !this.isDlcUnlocked(target.dlc)) {
+        if (!silent) {
+          this.openDlcModal(`Theme "${target.name}" nằm trong Complete Supporter Bundle ($4.99)!`, 'supporter_bundle');
+        }
+        nextId = 'default';
+      }
+      this.theme = nextId;
+      const shell = document.querySelector('.app-shell');
+      if (shell) shell.setAttribute('data-theme', this.theme);
+      if (this.dom && this.dom.selTheme) this.dom.selTheme.value = this.theme;
+      if (Audio && typeof Audio.setThemeMusic === 'function') {
+        Audio.setThemeMusic(this.theme);
+      }
+      if (!silent) {
+        this.persistSettings({ theme: this.theme });
+        const name = (THEMES && THEMES[this.theme] && THEMES[this.theme].name) || 'Mặc định';
+        this.showToast(`Đã áp dụng theme & nhạc nền: ${name}`);
+      }
+    }
+
+    openDlcModal(noticeMsg, focusDlcId) {
+      if (!this.dom.dlcModal || !TFR.DLC) return;
+      const st = TFR.DLC.getState();
+      const order = TFR.DLC.ORDER || Object.keys(TFR.DLC.CATALOG);
+      const ownedCount = order.filter((id) => TFR.DLC.isOwnedFromStore(id)).length;
+      const previewOn = !st.packaged && st.previewUnlocked;
 
       if (this.dom.dlcStatusBadge) {
-        this.dom.dlcStatusBadge.textContent = owned
-          ? 'ĐÃ SỞ HỮU'
-          : unlocked
-            ? 'CHẾ ĐỘ CHƠI THỬ'
-            : '$1.99';
-        this.dom.dlcStatusBadge.className = 'dlc-badge ' + (unlocked ? 'owned' : 'locked');
+        this.dom.dlcStatusBadge.textContent = previewOn
+          ? 'CHẾ ĐỘ CHƠI THỬ (4/4)'
+          : ownedCount === order.length
+            ? 'ĐÃ SỞ HỮU TRỌN BỘ'
+            : `${ownedCount} / ${order.length} Gói`;
+        this.dom.dlcStatusBadge.className =
+          'dlc-badge ' + (previewOn || ownedCount > 0 ? 'owned' : 'locked');
       }
       if (this.dom.dlcStatusMsg) {
         this.dom.dlcStatusMsg.textContent =
           noticeMsg ||
-          (owned
-            ? 'Cảm ơn bạn đã ủng hộ! Toàn bộ nội dung DLC đã được mở khóa vĩnh viễn.'
-            : st.packaged
-              ? 'Mua một lần duy nhất trên Microsoft Store để mở khóa vĩnh viễn (hỗ trợ chơi offline).'
-              : 'Đang chạy ngoài Microsoft Store — có thể bật Chơi Thử (Dev Preview) để trải nghiệm đầy đủ.');
+          (st.packaged
+            ? 'Mua một lần trên Microsoft Store để mở khóa vĩnh viễn (hỗ trợ chơi offline).'
+            : 'Đang chạy cục bộ ngoài Store — bấm "Chơi Thử Tất Cả" để trải nghiệm đủ 4 gói DLC.');
       }
-      if (this.dom.btnBuyDlc) {
-        this.dom.btnBuyDlc.style.display = owned ? 'none' : 'inline-flex';
-        this.dom.btnBuyDlc.disabled = !st.packaged;
-        this.dom.btnBuyDlc.textContent = st.packaged
-          ? 'Mua trên Microsoft Store ($1.99)'
-          : 'Chỉ mua trực tiếp trong bản Store';
+
+      if (this.dom.dlcGrid) {
+        this.dom.dlcGrid.innerHTML = '';
+        order.forEach((dlcId) => {
+          const item = TFR.DLC.CATALOG[dlcId];
+          if (!item) return;
+          const owned = TFR.DLC.isOwnedFromStore(dlcId);
+          const unlocked = this.isDlcUnlocked(dlcId);
+          const pendingStore = !item.storeId || /_ADDON_ID$/.test(item.storeId);
+
+          const card = document.createElement('div');
+          card.className =
+            'dlc-card' +
+            (item.unlocksAll ? ' featured' : '') +
+            (focusDlcId === dlcId ? ' focused' : '') +
+            (owned ? ' owned' : '');
+
+          const itemsHtml = (item.items || []).map((line) => `<li>${line}</li>`).join('');
+          const btnText = owned
+            ? 'Đã sở hữu ✓'
+            : !st.packaged
+              ? unlocked
+                ? 'Đang Chơi Thử'
+                : 'Chỉ mua trên Store'
+              : pendingStore
+                ? 'Sắp mở bán'
+                : `Mua (${item.price})`;
+
+          card.innerHTML = `
+            <div>
+              <div class="dlc-card-head">
+                <div class="dlc-card-title">${item.name}${item.badge ? `<span class="dlc-card-tag">${item.badge}</span>` : ''}</div>
+              </div>
+              <p class="dlc-card-summary">${item.summary}</p>
+            </div>
+            <ul class="dlc-card-items">${itemsHtml}</ul>
+            <div class="dlc-card-foot">
+              <span class="dlc-card-price">${item.price}</span>
+              <button type="button" class="btn ${owned ? 'btn-steel' : item.unlocksAll ? 'btn-go' : 'btn-cyan'} btn-xs" data-buy-dlc="${dlcId}" ${owned || !st.packaged || pendingStore ? 'disabled' : ''}>${btnText}</button>
+            </div>
+          `;
+          const buyBtn = card.querySelector('[data-buy-dlc]');
+          if (buyBtn && !buyBtn.disabled) {
+            buyBtn.addEventListener('click', () => this.handleBuyDlc(dlcId));
+          }
+          this.dom.dlcGrid.appendChild(card);
+        });
       }
+
       if (this.dom.btnPreviewDlc) {
-        this.dom.btnPreviewDlc.style.display = !st.packaged && !owned ? 'inline-flex' : 'none';
+        this.dom.btnPreviewDlc.style.display = !st.packaged && ownedCount < order.length ? 'inline-flex' : 'none';
         this.dom.btnPreviewDlc.textContent = st.previewUnlocked
-          ? 'Tắt chế độ Chơi Thử'
-          : 'Chơi Thử (Dev Preview)';
+          ? 'Tắt Chơi Thử (Khoá lại DLC)'
+          : 'Chơi Thử Tất Cả (Dev Preview)';
       }
       this.dom.dlcModal.classList.remove('hidden');
     }
 
     async handleBuyDlc(dlcId) {
       if (!TFR.DLC) return;
+      const item = TFR.DLC.CATALOG[dlcId];
       const res = await TFR.DLC.purchase(dlcId);
       if (res && res.ok) {
         this.refreshDlcLocksUI();
-        this.openDlcModal('Mua thành công! Toàn bộ Cyber Expansion Pack đã mở khóa!');
-        this.showToast('Đã mở khóa Cyber Expansion Pack!');
+        this.openDlcModal(`Mua thành công! ${item ? item.name : dlcId} đã mở khóa!`);
+        this.showToast(`Đã mở khóa ${item ? item.name : 'DLC'}!`);
       } else if (res && res.status === 'AddonIdPending') {
-        this.openDlcModal('Gói Add-on đang chờ gắn Store ID từ Partner Center.');
+        this.openDlcModal('Gói Add-on này đang chờ duyệt Store ID trên Partner Center.', dlcId);
       } else {
-        this.openDlcModal(`Không thể hoàn tất mua (${(res && res.status) || 'Cancelled'}).`);
+        this.openDlcModal(`Không thể hoàn tất mua (${(res && res.status) || 'Cancelled'}).`, dlcId);
       }
     }
 
-    handleTogglePreviewDlc(dlcId) {
+    handleTogglePreviewDlc() {
       if (!TFR.DLC || TFR.DLC.isPackagedStoreBuild()) return;
       const cur = TFR.DLC.getState().previewUnlocked;
       TFR.DLC.setPreviewUnlocked(!cur);
+      if (cur) {
+        this.applyTheme('default', true);
+        if (this.gameMode === 'bossrush') this.gameMode = 'campaign';
+      }
       this.refreshDlcLocksUI();
       this.openDlcModal();
-      this.showToast(!cur ? 'Đã bật Chơi Thử Cyber Expansion Pack!' : 'Đã khoá lại chế độ Chơi Thử DLC.');
+      this.showToast(!cur ? 'Đã bật Chơi Thử toàn bộ 4 gói DLC!' : 'Đã khoá lại chế độ Chơi Thử DLC.');
     }
 
     refreshDlcLocksUI() {
-      const unlocked = this.isDlcUnlocked('cyber_expansion');
+      const order = (TFR.DLC && TFR.DLC.ORDER) || ['cyber_expansion'];
+      const unlockedCount = order.filter((id) => this.isDlcUnlocked(id)).length;
       if (this.dom.startMapCards) {
         this.dom.startMapCards.querySelectorAll('.map-card').forEach((card) => {
           const mid = card.getAttribute('data-map');
@@ -657,6 +796,10 @@
           const locked = !!(m && m.dlc && !this.isDlcUnlocked(m.dlc));
           card.classList.toggle('dlc-locked', locked);
         });
+      }
+      if (this.dom.startModeCards) {
+        const brPill = this.dom.startModeCards.querySelector('[data-mode="bossrush"]');
+        if (brPill) brPill.classList.toggle('dlc-locked', !this.isDlcUnlocked('boss_rush'));
       }
       if (this.towerCardRefs) {
         TOWER_ORDER.forEach((tid) => {
@@ -668,9 +811,128 @@
         });
       }
       if (this.dom.btnDlc) {
-        this.dom.btnDlc.textContent = unlocked ? 'DLC ✓' : 'DLC';
+        this.dom.btnDlc.textContent = unlockedCount === order.length ? 'DLC ✓' : unlockedCount > 0 ? `DLC (${unlockedCount}/4)` : 'DLC';
       }
+      if (!this.isDlcUnlocked('supporter_bundle') && this.speedMultiplier > 3) {
+        this.speedMultiplier = 1;
+      }
+      this.syncStartSelectionUI();
       this.updateUI();
+    }
+
+    openBlueprintModal() {
+      if (!this.isDlcUnlocked('supporter_bundle')) {
+        this.openDlcModal('Lưu & Nạp Sơ Đồ Mê Cung (Blueprints) nằm trong Complete Supporter Bundle ($4.99)!', 'supporter_bundle');
+        return;
+      }
+      if (!this.dom.blueprintModal) return;
+      this.renderBlueprintList();
+      this.dom.blueprintModal.classList.remove('hidden');
+    }
+
+    renderBlueprintList() {
+      if (!this.dom.blueprintList) return;
+      const list = Storage ? Storage.loadBlueprints() : [];
+      this.dom.blueprintList.innerHTML = '';
+      if (list.length === 0) {
+        this.dom.blueprintList.innerHTML = '<div class="scores-empty">Chưa có sơ đồ nào được lưu. Đặt vài trụ trên sân rồi bấm "Lưu sơ đồ hiện tại".</div>';
+        return;
+      }
+      list.forEach((bp) => {
+        const row = document.createElement('div');
+        row.className = 'blueprint-row';
+        const mapName = (MAPS[bp.mapId] && MAPS[bp.mapId].name) || bp.mapId;
+        row.innerHTML = `
+          <div class="blueprint-row-meta">
+            <strong>${bp.name}</strong>
+            <small>${mapName} • ${bp.towers.length} trụ</small>
+          </div>
+          <div class="blueprint-row-actions">
+            <button type="button" class="btn btn-cyan btn-xs" data-load-bp="${bp.id}">Nạp</button>
+            <button type="button" class="btn btn-ruby-outline btn-xs" data-del-bp="${bp.id}">Xoá</button>
+          </div>
+        `;
+        row.querySelector('[data-load-bp]').addEventListener('click', () => this.applyBlueprint(bp));
+        row.querySelector('[data-del-bp]').addEventListener('click', () => this.deleteBlueprint(bp.id));
+        this.dom.blueprintList.appendChild(row);
+      });
+    }
+
+    saveCurrentBlueprint() {
+      if (!Storage) return;
+      if (this.towers.length === 0) {
+        this.showToast('Chưa có trụ nào trên sân để lưu!', true);
+        return;
+      }
+      const name = (this.dom.bpNameInput && this.dom.bpNameInput.value.trim()) || `Sơ đồ ${this.map.name}`;
+      Storage.saveBlueprint({
+        name,
+        mapId: this.mapId,
+        towers: this.towers.map((t) => ({ type: t.type, gx: t.gx, gy: t.gy }))
+      });
+      if (this.dom.bpNameInput) this.dom.bpNameInput.value = '';
+      this.renderBlueprintList();
+      this.showToast(`Đã lưu sơ đồ "${name}" (${this.towers.length} trụ)!`);
+    }
+
+    applyBlueprint(bp) {
+      if (!bp || !Array.isArray(bp.towers)) return;
+      if (this.status !== 'playing') {
+        this.showToast('Hãy vào trận trước khi nạp sơ đồ!', true);
+        return;
+      }
+      let placed = 0;
+      let skipped = 0;
+      const groundEnemies = this.enemies.filter((en) => !ENEMIES[en.type].flying);
+      for (let i = 0; i < bp.towers.length; i++) {
+        const entry = bp.towers[i];
+        const def = TOWERS[entry.type];
+        if (!def || (def.dlc && !this.isDlcUnlocked(def.dlc))) {
+          skipped++;
+          continue;
+        }
+        const cost = def.levels[0].cost;
+        if (this.coins < cost) {
+          skipped++;
+          continue;
+        }
+        const check = PF.canPlaceTower(this.map, GRID.COLS, GRID.ROWS, this.blockedSet, entry.gx, entry.gy, groundEnemies, GRID.TILE);
+        if (!check.ok) {
+          skipped++;
+          continue;
+        }
+        this.coins -= cost;
+        this.blockedSet.add(PF.tileKey(entry.gx, entry.gy));
+        const center = tileCenter(entry.gx, entry.gy);
+        this.towers.push({
+          id: Date.now() + Math.random(),
+          type: entry.type,
+          gx: entry.gx,
+          gy: entry.gy,
+          x: center.x,
+          y: center.y,
+          level: 1,
+          totalInvested: cost,
+          targetMode: 'closest',
+          angle: 0,
+          cooldown: 0,
+          recoil: 0,
+          kills: 0,
+          stunTimer: 0
+        });
+        placed++;
+      }
+      this.recomputePaths();
+      this.updateUI();
+      if (this.dom.blueprintModal) this.dom.blueprintModal.classList.add('hidden');
+      this.showToast(`Đã nạp ${placed} trụ từ sơ đồ` + (skipped > 0 ? ` (bỏ qua ${skipped} ô thiếu Xu/bị chặn).` : '!'));
+    }
+
+    deleteBlueprint(id) {
+      if (!Storage) return;
+      Storage.deleteBlueprint(id);
+      this.renderBlueprintList();
+      this.showToast('Đã xoá sơ đồ.');
     }
 
     loadCustomMap(mapDef) {
@@ -691,8 +953,10 @@
       }
       if (!MAPS[mapId]) return;
       if (MAPS[mapId].dlc && !this.isDlcUnlocked(MAPS[mapId].dlc)) {
+        const dlcId = MAPS[mapId].dlc;
+        const dlcInfo = TFR.DLC && TFR.DLC.CATALOG[dlcId];
         this.syncStartSelectionUI();
-        this.openDlcModal(`Bản đồ "${MAPS[mapId].name}" thuộc gói Cyber Expansion Pack ($1.99)!`);
+        this.openDlcModal(`Bản đồ "${MAPS[mapId].name}" thuộc gói ${dlcInfo ? dlcInfo.name : 'DLC'}!`, dlcId);
         return;
       }
       this.customMapDef = null;
@@ -887,8 +1151,8 @@
       this.paused = false;
       this.speedMultiplier = 1;
 
-      this.coins = this.map.startCoins || diff.coins;
-      this.lives = this.map.startLives || diff.lives;
+      this.coins = this.gameMode === 'bossrush' ? ECONOMY.BOSS_RUSH_START_COINS : (this.map.startCoins || diff.coins);
+      this.lives = this.gameMode === 'bossrush' ? ECONOMY.BOSS_RUSH_START_LIVES : (this.map.startLives || diff.lives);
       this.score = 0;
       this.waveNumber = 0;
       this.totalKills = 0;
@@ -991,7 +1255,8 @@
       const def = TOWERS[typeId];
       if (!def) return;
       if (def.dlc && !this.isDlcUnlocked(def.dlc)) {
-        this.openDlcModal(`Trụ "${def.name}" thuộc gói Cyber Expansion Pack ($1.99)!`);
+        const dlcInfo = TFR.DLC && TFR.DLC.CATALOG[def.dlc];
+        this.openDlcModal(`Trụ "${def.name}" thuộc gói ${dlcInfo ? dlcInfo.name : 'DLC'}!`, def.dlc);
         return;
       }
       Audio.ensureContext();
@@ -1153,7 +1418,8 @@
         angle: 0,
         cooldown: 0,
         recoil: 0,
-        kills: 0
+        kills: 0,
+        stunTimer: 0
       };
       this.towers.push(tower);
       this.recomputePaths();
@@ -1192,6 +1458,10 @@
       if (tower.level >= def.levels.length) return;
 
       const nextSpec = def.levels[tower.level];
+      if (nextSpec.dlc && !this.isDlcUnlocked(nextSpec.dlc)) {
+        this.openDlcModal(`Tiến hóa Cấp 4 Mythic ("${nextSpec.tierName}") thuộc gói Mythic Arsenal Pack ($1.99)!`, nextSpec.dlc);
+        return;
+      }
       if (this.coins < nextSpec.cost) {
         Audio.playError();
         this.showToast(`Cần ${nextSpec.cost} Xu để nâng cấp!`, true);
@@ -1253,7 +1523,7 @@
         return;
       }
 
-      if (!this.endlessMode && this.waveNumber >= ECONOMY.MAX_WAVE) {
+      if (!this.endlessMode && this.waveNumber >= this.getMaxWave()) {
         return;
       }
 
@@ -1266,9 +1536,9 @@
       }
 
       this.waveNumber += 1;
-      const def = TFR.getWaveDefinition(this.waveNumber);
+      const def = TFR.getWaveDefinition(this.waveNumber, this.gameMode);
       const diff = DIFFICULTIES[this.difficulty] || DIFFICULTIES.normal;
-      const hpMult = TFR.getHpMultiplier(this.waveNumber) * diff.hpMult;
+      const hpMult = TFR.getHpMultiplier(this.waveNumber, this.gameMode) * diff.hpMult;
       const speedMult = diff.speedMult;
 
       this.spawnQueue = [];
@@ -1348,7 +1618,10 @@
         slowFactor: 1,
         slowTimer: 0,
         hitFlash: 0,
-        dustTimer: 0
+        dustTimer: 0,
+        shield: 0,
+        maxShield: 0,
+        skillTimer: def.skill === 'flame_stun' ? 4.5 : def.skill === 'frost_shield' ? 5.0 : 0
       };
 
       if (!def.flying) {
@@ -1371,9 +1644,8 @@
     }
 
     cycleSpeed() {
-      if (this.speedMultiplier === 1) this.speedMultiplier = 2;
-      else if (this.speedMultiplier === 2) this.speedMultiplier = 3;
-      else this.speedMultiplier = 1;
+      const maxSpd = this.isDlcUnlocked('supporter_bundle') ? 4 : 3;
+      this.speedMultiplier = this.speedMultiplier >= maxSpd ? 1 : this.speedMultiplier + 1;
       this.updateUI();
     }
 
@@ -1527,7 +1799,7 @@
         this.score += Math.round(clearBonus * 5 * diff.scoreMult);
         this.showToast(`Hoàn thành Wave ${this.waveNumber}! Thưởng +${clearBonus} Xu`);
 
-        if (!this.endlessMode && this.waveNumber >= ECONOMY.MAX_WAVE) {
+        if (!this.endlessMode && this.waveNumber >= this.getMaxWave()) {
           this.triggerEndState(true);
           return;
         }
@@ -1558,6 +1830,63 @@
         if (en.slowTimer <= 0) {
           en.slowTimer = 0;
           en.slowFactor = 1;
+        }
+      }
+
+      // Boss active skills
+      if (def.skill && en.skillTimer !== undefined) {
+        en.skillTimer -= dt;
+        if (en.skillTimer <= 0) {
+          if (def.skill === 'flame_stun') {
+            en.skillTimer = 5.5;
+            const rangeSq = (2.6 * GRID.TILE) ** 2;
+            const nearby = this.towers
+              .filter((t) => distSq(en.x, en.y, t.x, t.y) <= rangeSq)
+              .sort((a, b) => distSq(en.x, en.y, a.x, a.y) - distSq(en.x, en.y, b.x, b.y))
+              .slice(0, 2);
+            if (nearby.length > 0) {
+              Audio.playStun();
+              this.spawnShockwave(en.x, en.y, 2.6 * GRID.TILE, '#FF5500');
+              nearby.forEach((t) => {
+                t.stunTimer = Math.max(t.stunTimer || 0, 1.6);
+                this.spawnBurstParticles(t.x, t.y, '#FF5500', 8);
+                this.floatingTexts.push({
+                  x: t.x,
+                  y: t.y - 18,
+                  text: 'STUN!',
+                  color: '#FF7B00',
+                  life: 0.9,
+                  maxLife: 0.9
+                });
+              });
+            }
+          } else if (def.skill === 'frost_shield') {
+            en.skillTimer = 6.5;
+            en.maxShield = 600;
+            en.shield = Math.min(en.maxShield, (en.shield || 0) + 420);
+            Audio.playShield();
+            this.spawnShockwave(en.x, en.y, 64, '#5CE1E6');
+            this.floatingTexts.push({
+              x: en.x,
+              y: en.y - 24,
+              text: 'GIÁP BĂNG!',
+              color: '#7CEEFF',
+              life: 1.0,
+              maxLife: 1.0
+            });
+            if (this.enemies.length < 36) {
+              const hpMult = TFR.getHpMultiplier(Math.max(1, this.waveNumber), this.gameMode);
+              for (let s = 0; s < 2; s++) {
+                this.spawnEnemyFromItem({
+                  type: 'ufo',
+                  interval: 0.4,
+                  hpMult: hpMult * 0.75,
+                  speedMult: 1.05,
+                  routeId: en.routeId
+                });
+              }
+            }
+          }
         }
       }
 
@@ -1722,16 +2051,50 @@
       return null;
     }
 
+    getTowerBuffs(tower) {
+      const tileBuff = this.getBuffForTile(tower.gx, tower.gy);
+      let dmgMult = tileBuff && tileBuff.dmgMult ? tileBuff.dmgMult : 1;
+      let rangeMult = tileBuff && tileBuff.rangeMult ? tileBuff.rangeMult : 1;
+      let fireRateMult = 1;
+      let sonicBoosted = false;
+
+      if (tower.type !== 'sonic') {
+        let bestAuraFr = 1;
+        let bestAuraRange = 1;
+        let bestAuraDmg = 1;
+        for (let i = 0; i < this.towers.length; i++) {
+          const other = this.towers[i];
+          if (other.type !== 'sonic' || (other.stunTimer || 0) > 0) continue;
+          const sDef = TOWERS.sonic.levels[other.level - 1];
+          const sRangeSq = (sDef.range * GRID.TILE) ** 2;
+          if (distSq(other.x, other.y, tower.x, tower.y) <= sRangeSq) {
+            sonicBoosted = true;
+            if ((sDef.auraFireRateMult || 1) > bestAuraFr) bestAuraFr = sDef.auraFireRateMult;
+            if ((sDef.auraRangeMult || 1) > bestAuraRange) bestAuraRange = sDef.auraRangeMult;
+            if ((sDef.auraDmgMult || 1) > bestAuraDmg) bestAuraDmg = sDef.auraDmgMult;
+          }
+        }
+        fireRateMult *= bestAuraFr;
+        rangeMult *= bestAuraRange;
+        dmgMult *= bestAuraDmg;
+      }
+      return { dmgMult, rangeMult, fireRateMult, sonicBoosted, tileBuff };
+    }
+
     updateTower(tower, dt) {
+      if (tower.stunTimer > 0) {
+        tower.stunTimer = Math.max(0, tower.stunTimer - dt);
+        return;
+      }
       if (tower.recoil > 0) tower.recoil = Math.max(0, tower.recoil - dt * 6);
       if (tower.cooldown > 0) tower.cooldown -= dt;
 
       const def = TOWERS[tower.type];
+      if (def.projectileType === 'aura') return; // Sonic tower buffs passively via getTowerBuffs
+
       const spec = def.levels[tower.level - 1];
-      const buff = this.getBuffForTile(tower.gx, tower.gy);
-      const rangeMult = buff && buff.rangeMult ? buff.rangeMult : 1;
-      const dmgMult = buff && buff.dmgMult ? buff.dmgMult : 1;
-      const rangePx = spec.range * rangeMult * GRID.TILE;
+      const buffs = this.getTowerBuffs(tower);
+      const rangePx = spec.range * buffs.rangeMult * GRID.TILE;
 
       const target = this.findTargetForTower(tower, rangePx);
       if (!target) return;
@@ -1740,9 +2103,9 @@
       tower.angle = lerpAngle(tower.angle, aimAngle, 0.35);
 
       if (tower.cooldown <= 0) {
-        tower.cooldown = 1 / spec.fireRate;
+        tower.cooldown = 1 / (spec.fireRate * buffs.fireRateMult);
         tower.recoil = 1;
-        this.fireTower(tower, def, spec, target, dmgMult, rangeMult);
+        this.fireTower(tower, def, spec, target, buffs.dmgMult, buffs.rangeMult);
       }
     }
 
@@ -1967,7 +2330,13 @@
 
     applyDamage(enemy, amount, sourceTower) {
       if (!enemy || enemy.hp <= 0) return;
-      enemy.hp -= amount;
+      let rem = amount;
+      if (enemy.shield && enemy.shield > 0) {
+        const absorbed = Math.min(enemy.shield, rem);
+        enemy.shield -= absorbed;
+        rem -= absorbed;
+      }
+      enemy.hp -= rem;
       enemy.hitFlash = 0.08;
 
       if (enemy.hp <= 0) {
@@ -2056,7 +2425,7 @@
       this.dom.endTitle.textContent = isVictory ? 'CHIẾN THẮNG RỰC RỠ!' : 'LIVE ĐÃ KẾT THÚC!';
       this.dom.endTitle.className = isVictory ? 'end-title victory' : 'end-title gameover';
       this.dom.endSubtitle.textContent = isVictory
-        ? `Bạn đã phòng thủ thành công qua 30 Wave ở độ khó ${diff.name}!` +
+        ? `Bạn đã phòng thủ thành công qua ${this.getMaxWave()} Wave (${this.gameMode === 'bossrush' ? 'Boss Rush' : diff.name})!` +
           (storyChapter && storyChapter.victoryQuote ? ' ' + storyChapter.victoryQuote : '')
         : `Phòng tuyến thất thủ tại Wave ${this.waveNumber} (${diff.name}). Thử lại chiến thuật mới nhé!`;
 
@@ -2164,7 +2533,7 @@
       this.dom.statLives.textContent = this.lives;
       this.dom.statWave.textContent = this.endlessMode
         ? `${this.waveNumber} (Vô tận)`
-        : `${this.waveNumber} / ${ECONOMY.MAX_WAVE}`;
+        : `${this.waveNumber} / ${this.getMaxWave()}`;
       this.dom.statScore.textContent = this.score.toLocaleString('vi-VN');
 
       this.dom.btnSpeed.textContent = `${this.speedMultiplier}x`;
@@ -2175,7 +2544,7 @@
       const canCallWave =
         this.status === 'playing' &&
         (!this.waveActive || this.spawnQueue.length === 0) &&
-        (this.endlessMode || this.waveNumber < ECONOMY.MAX_WAVE);
+        (this.endlessMode || this.waveNumber < this.getMaxWave());
       this.dom.btnWave.disabled = !canCallWave;
       if (this.autoWaveCountdown <= 0) {
         this.dom.btnWave.textContent =
@@ -2216,33 +2585,45 @@
 
       Sprites.drawEntityIcon(this.dom.inspectorIcon, 'tower', tower.type, tower.level);
       this.dom.inspectorName.textContent = spec.tierName || def.name;
-      this.dom.inspectorStars.textContent = '★'.repeat(tower.level) + '☆'.repeat(3 - tower.level);
+      const maxStars = def.levels.length;
+      this.dom.inspectorStars.textContent = '★'.repeat(tower.level) + '☆'.repeat(Math.max(0, maxStars - tower.level));
 
-      const effectLabel =
-        tower.type === 'icecream'
-          ? `Chậm ${Math.round((1 - spec.slowFactor) * 100)}%`
-          : tower.type === 'fireworks'
-            ? `Nổ ${spec.splash} ô`
-            : tower.type === 'laser'
-              ? 'Xuyên hàng'
-              : tower.type === 'blackhole'
-                ? `Hút ${spec.splash} ô`
-                : tower.type === 'galaxy' && spec.chainCount > 0
-                  ? `Sét +${spec.chainCount}`
-                  : def.canTargetAir
-                    ? 'Bộ + Bay'
-                    : 'Chỉ Bộ';
+      if (tower.type === 'sonic') {
+        this.dom.inspectorStats.innerHTML = `
+          <span>TĐ+: <b>+${Math.round(((spec.auraFireRateMult || 1) - 1) * 100)}%</b></span>
+          <span>Tầm+: <b>+${Math.round(((spec.auraRangeMult || 1) - 1) * 100)}%</b></span>
+          <span>ST+: <b>+${Math.round(((spec.auraDmgMult || 1) - 1) * 100)}%</b></span>
+          <span>Phạm vi: <b>${spec.range}</b></span>
+        `;
+      } else {
+        const effectLabel =
+          tower.type === 'icecream'
+            ? `Chậm ${Math.round((1 - spec.slowFactor) * 100)}%`
+            : tower.type === 'fireworks'
+              ? `Nổ ${spec.splash} ô`
+              : tower.type === 'laser'
+                ? 'Xuyên hàng'
+                : tower.type === 'blackhole'
+                  ? `Hút ${spec.splash} ô`
+                  : tower.type === 'galaxy' && spec.chainCount > 0
+                    ? `Sét +${spec.chainCount}`
+                    : def.canTargetAir
+                      ? 'Bộ + Bay'
+                      : 'Chỉ Bộ';
 
-      const buff = this.getBuffForTile(tower.gx, tower.gy);
-      const dispDmg = buff && buff.dmgMult ? `${Math.round(spec.damage * buff.dmgMult)} (+30%)` : spec.damage;
-      const dispRange = buff && buff.rangeMult ? (spec.range * buff.rangeMult).toFixed(2) : spec.range;
+        const buffs = this.getTowerBuffs(tower);
+        const bonusPct = Math.round((buffs.dmgMult - 1) * 100);
+        const dispDmg = bonusPct > 0 ? `${Math.round(spec.damage * buffs.dmgMult)} (+${bonusPct}%)` : spec.damage;
+        const dispRange = buffs.rangeMult > 1 ? (spec.range * buffs.rangeMult).toFixed(2) : spec.range;
+        const dispFr = (spec.fireRate * buffs.fireRateMult).toFixed(2);
 
-      this.dom.inspectorStats.innerHTML = `
-        <span>ST: <b>${dispDmg}</b></span>
-        <span>Tầm: <b>${dispRange}</b></span>
-        <span>TĐ: <b>${spec.fireRate}/s</b></span>
-        <span>${effectLabel}</span>
-      `;
+        this.dom.inspectorStats.innerHTML = `
+          <span>ST: <b>${dispDmg}</b></span>
+          <span>Tầm: <b>${dispRange}</b></span>
+          <span>TĐ: <b>${dispFr}/s</b></span>
+          <span>${effectLabel}</span>
+        `;
+      }
 
       const mode = tower.targetMode || 'closest';
       this.dom.btnTargetMode.textContent = TARGET_MODE_LABELS[mode] || 'Mục tiêu: Gần đích';
@@ -2250,6 +2631,9 @@
       if (isMax) {
         this.dom.btnUpgrade.disabled = true;
         this.dom.btnUpgrade.textContent = 'Cấp tối đa';
+      } else if (nextSpec.dlc && !this.isDlcUnlocked(nextSpec.dlc)) {
+        this.dom.btnUpgrade.disabled = false;
+        this.dom.btnUpgrade.textContent = 'Cấp 4 Mythic (DLC)';
       } else {
         this.dom.btnUpgrade.disabled = this.coins < nextSpec.cost;
         this.dom.btnUpgrade.textContent = `Nâng cấp (${nextSpec.cost} Xu)`;
@@ -2260,14 +2644,14 @@
 
     updateWavePreview() {
       const nextWave = this.waveNumber + 1;
-      if (!this.endlessMode && nextWave > ECONOMY.MAX_WAVE) {
+      if (!this.endlessMode && nextWave > this.getMaxWave()) {
         this.dom.wavePreviewTitle.textContent = 'Wave cuối đã xong!';
         this.dom.wavePreviewList.innerHTML = '';
         return;
       }
 
       this.dom.wavePreviewTitle.textContent = `Sắp tới: Wave ${nextWave}`;
-      const def = TFR.getWaveDefinition(nextWave);
+      const def = TFR.getWaveDefinition(nextWave, this.gameMode);
       const counts = {};
       def.groups.forEach((g) => {
         counts[g.type] = (counts[g.type] || 0) + g.count;
@@ -2432,11 +2816,12 @@
         ctx.fill();
         ctx.stroke();
 
+        const pct = Math.round(((b.dmgMult || 1.3) - 1) * 100);
         ctx.fillStyle = 'rgba(255, 232, 130, 0.9)';
         ctx.font = '800 9px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('+30%', px + GRID.TILE / 2, py + GRID.TILE - 6);
+        ctx.fillText(`+${pct}%`, px + GRID.TILE / 2, py + GRID.TILE - 6);
         ctx.restore();
       }
     }
@@ -2560,13 +2945,22 @@
         ctx.stroke();
       }
 
+      const drawnSpawns = new Set();
+      const drawnExits = new Set();
       for (let r = 0; r < this.map.routes.length; r++) {
         const route = this.map.routes[r];
+        const isVert = route.id === 'vertical' || route.id === 'north' || route.id === 'south';
         route.spawns.forEach((sp) => {
-          this.drawPortalTile(ctx, sp.x, sp.y, '#25F4EE', 'IN', route.id === 'vertical');
+          const sk = `${sp.x},${sp.y}`;
+          if (drawnSpawns.has(sk)) return;
+          drawnSpawns.add(sk);
+          this.drawPortalTile(ctx, sp.x, sp.y, '#25F4EE', 'IN', isVert);
         });
         route.exits.forEach((ex) => {
-          this.drawPortalTile(ctx, ex.x, ex.y, '#FE2C55', 'OUT', route.id === 'vertical');
+          const ek = `${ex.x},${ex.y}`;
+          if (drawnExits.has(ek)) return;
+          drawnExits.add(ek);
+          this.drawPortalTile(ctx, ex.x, ex.y, '#FE2C55', 'OUT', isVert);
         });
       }
     }
@@ -2757,9 +3151,8 @@
       const tower = this.selectedTower;
       const def = TOWERS[tower.type];
       const spec = def.levels[tower.level - 1];
-      const buff = this.getBuffForTile(tower.gx, tower.gy);
-      const rangeMult = buff && buff.rangeMult ? buff.rangeMult : 1;
-      const rangePx = spec.range * rangeMult * GRID.TILE;
+      const buffs = this.getTowerBuffs(tower);
+      const rangePx = spec.range * buffs.rangeMult * GRID.TILE;
 
       ctx.save();
       ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
@@ -2784,9 +3177,49 @@
     }
 
     renderTowers(ctx) {
+      // Passive aura ring for sonic towers
+      for (let i = 0; i < this.towers.length; i++) {
+        const t = this.towers[i];
+        if (t.type !== 'sonic' || (t.stunTimer || 0) > 0) continue;
+        const spec = TOWERS.sonic.levels[t.level - 1];
+        const r = spec.range * GRID.TILE;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 209, 102, 0.24)';
+        ctx.fillStyle = 'rgba(255, 209, 102, 0.05)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
       for (let i = 0; i < this.towers.length; i++) {
         const t = this.towers[i];
         Sprites.drawTower(ctx, t.type, t.x, t.y, t.level, t.angle, t.recoil, this.elapsedTime, false);
+        const buffs = this.getTowerBuffs(t);
+        if (buffs.sonicBoosted) {
+          ctx.save();
+          ctx.fillStyle = '#FFD166';
+          ctx.beginPath();
+          ctx.arc(t.x + 15, t.y - 15, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0b0d14';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
+        if ((t.stunTimer || 0) > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#FF5500';
+          ctx.fillStyle = 'rgba(255, 85, 0, 0.25)';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, 21, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
       }
     }
 
@@ -2817,6 +3250,15 @@
 
       ctx.fillStyle = ratio > 0.5 ? '#2fe682' : ratio > 0.25 ? '#FFD166' : '#FE2C55';
       ctx.fillRect(bx, by, barW * ratio, barH);
+
+      if (en.shield && en.shield > 0) {
+        const maxS = Math.max(en.shield, en.maxShield || 600);
+        const sRatio = Math.max(0, Math.min(1, en.shield / maxS));
+        ctx.fillStyle = 'rgba(10, 18, 28, 0.9)';
+        ctx.fillRect(bx - 1, by - 5.5, barW + 2, 4);
+        ctx.fillStyle = '#5CE1E6';
+        ctx.fillRect(bx, by - 4.5, barW * sRatio, 2.5);
+      }
     }
 
     renderProjectiles(ctx) {

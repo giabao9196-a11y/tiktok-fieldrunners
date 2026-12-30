@@ -15,7 +15,36 @@
     START_COINS: 100,
     START_LIVES: 20,
     SELL_REFUND_RATE: 0.7,
-    MAX_WAVE: 30
+    MAX_WAVE: 30,
+    BOSS_RUSH_MAX_WAVE: 10,
+    BOSS_RUSH_START_COINS: 320,
+    BOSS_RUSH_START_LIVES: 15
+  };
+
+  const THEMES = {
+    default: {
+      id: 'default',
+      name: 'Mặc định (Live Neon)',
+      desc: 'Synth Live cổ điển'
+    },
+    cyberpunk: {
+      id: 'cyberpunk',
+      name: 'Cyberpunk Neon',
+      desc: 'EDM Electro sôi động',
+      dlc: 'supporter_bundle'
+    },
+    imperial: {
+      id: 'imperial',
+      name: 'Hoàng Kim Đế Vương',
+      desc: 'Synthwave trầm hùng',
+      dlc: 'supporter_bundle'
+    },
+    retro8bit: {
+      id: 'retro8bit',
+      name: 'Retro 8-Bit Pixel',
+      desc: 'Chiptune hoài cổ',
+      dlc: 'supporter_bundle'
+    }
   };
 
   const DIFFICULTIES = {
@@ -241,10 +270,113 @@
           previewStart: { x: 8, y: 0 }
         }
       ]
+    },
+    citadel: {
+      id: 'citadel',
+      name: 'Tứ Trụ Vây Hãm',
+      subtitle: '4 cổng vây tâm • 4 Ô Tăng Lực +20%',
+      dlc: 'mythic_arsenal',
+      theme: {
+        grassA: '#17223a',
+        grassB: '#121b2f',
+        gridLine: 'rgba(255, 209, 102, 0.1)',
+        spawnGlow: '#25F4EE',
+        exitGlow: '#FFD166'
+      },
+      obstacles: [
+        { x: 5, y: 3 },
+        { x: 12, y: 3 },
+        { x: 5, y: 7 },
+        { x: 12, y: 7 }
+      ],
+      buffTiles: [
+        { x: 6, y: 5, dmgMult: 1.2, rangeMult: 1.15 },
+        { x: 11, y: 5, dmgMult: 1.2, rangeMult: 1.15 },
+        { x: 8, y: 3, dmgMult: 1.2, rangeMult: 1.15 },
+        { x: 9, y: 7, dmgMult: 1.2, rangeMult: 1.15 }
+      ],
+      routes: [
+        {
+          id: 'west',
+          label: 'Hướng Tây',
+          color: '#25F4EE',
+          spawns: [{ x: 0, y: 5 }],
+          exits: [{ x: 8, y: 5 }, { x: 9, y: 5 }],
+          previewStart: { x: 0, y: 5 }
+        },
+        {
+          id: 'east',
+          label: 'Hướng Đông',
+          color: '#FE2C55',
+          spawns: [{ x: 17, y: 5 }],
+          exits: [{ x: 8, y: 5 }, { x: 9, y: 5 }],
+          previewStart: { x: 17, y: 5 }
+        },
+        {
+          id: 'north',
+          label: 'Hướng Bắc',
+          color: '#FFD166',
+          spawns: [{ x: 8, y: 0 }, { x: 9, y: 0 }],
+          exits: [{ x: 8, y: 5 }, { x: 9, y: 5 }],
+          previewStart: { x: 8, y: 0 }
+        },
+        {
+          id: 'south',
+          label: 'Hướng Nam',
+          color: '#B66DFF',
+          spawns: [{ x: 8, y: 10 }, { x: 9, y: 10 }],
+          exits: [{ x: 8, y: 5 }, { x: 9, y: 5 }],
+          previewStart: { x: 9, y: 10 }
+        }
+      ]
+    },
+    colosseum: {
+      id: 'colosseum',
+      name: 'Đấu Trường Huyền Thoại',
+      subtitle: '2 làn hội tụ • 3 Bệ Vô Địch +25%',
+      dlc: 'boss_rush',
+      startCoins: 120,
+      theme: {
+        grassA: '#2a1824',
+        grassB: '#21131d',
+        gridLine: 'rgba(255, 85, 0, 0.1)',
+        spawnGlow: '#FF5500',
+        exitGlow: '#5CE1E6'
+      },
+      obstacles: [
+        { x: 5, y: 4 },
+        { x: 5, y: 6 },
+        { x: 10, y: 2 },
+        { x: 10, y: 8 },
+        { x: 13, y: 5 }
+      ],
+      buffTiles: [
+        { x: 7, y: 5, dmgMult: 1.25, rangeMult: 1.15 },
+        { x: 11, y: 4, dmgMult: 1.25, rangeMult: 1.15 },
+        { x: 11, y: 6, dmgMult: 1.25, rangeMult: 1.15 }
+      ],
+      routes: [
+        {
+          id: 'upper',
+          label: 'Cánh Trên',
+          color: '#FF5500',
+          spawns: [{ x: 0, y: 1 }, { x: 0, y: 2 }],
+          exits: [{ x: 17, y: 5 }],
+          previewStart: { x: 0, y: 1 }
+        },
+        {
+          id: 'lower',
+          label: 'Cánh Dưới',
+          color: '#5CE1E6',
+          spawns: [{ x: 0, y: 8 }, { x: 0, y: 9 }],
+          exits: [{ x: 17, y: 5 }],
+          previewStart: { x: 0, y: 9 }
+        }
+      ]
     }
   };
 
-  const MAP_ORDER = ['grasslands', 'crossroads', 'studio', 'portal', 'lava'];
+  const MAP_ORDER = ['grasslands', 'crossroads', 'studio', 'portal', 'lava', 'citadel', 'colosseum'];
 
   const TOWERS = {
     rose: {
@@ -284,6 +416,16 @@
           range: 3.05,
           projectileSpeed: 640,
           splash: 0
+        },
+        {
+          tierName: 'Nữ Hoàng Hoa Hồng',
+          cost: 90,
+          damage: 78,
+          fireRate: 4.8,
+          range: 3.45,
+          projectileSpeed: 720,
+          splash: 0.65,
+          dlc: 'mythic_arsenal'
         }
       ]
     },
@@ -330,6 +472,18 @@
           slowFactor: 0.42,
           slowDuration: 2.8,
           splash: 0.9
+        },
+        {
+          tierName: 'Băng Hoàng Cực Quang',
+          cost: 95,
+          damage: 48,
+          fireRate: 1.9,
+          range: 3.35,
+          projectileSpeed: 520,
+          slowFactor: 0.30,
+          slowDuration: 3.4,
+          splash: 1.25,
+          dlc: 'mythic_arsenal'
         }
       ]
     },
@@ -370,6 +524,16 @@
           range: 4.1,
           projectileSpeed: 450,
           splash: 1.6
+        },
+        {
+          tierName: 'Siêu Pháo Hoàng Gia',
+          cost: 135,
+          damage: 255,
+          fireRate: 1.18,
+          range: 4.6,
+          projectileSpeed: 500,
+          splash: 2.05,
+          dlc: 'mythic_arsenal'
         }
       ]
     },
@@ -410,6 +574,16 @@
           range: 3.65,
           chainCount: 1,
           chainRange: 2.2
+        },
+        {
+          tierName: 'Thiên Hà Vô Cực',
+          cost: 190,
+          damage: 410,
+          fireRate: 1.72,
+          range: 4.1,
+          chainCount: 3,
+          chainRange: 2.8,
+          dlc: 'mythic_arsenal'
         }
       ]
     },
@@ -448,6 +622,15 @@
           fireRate: 1.38,
           range: 4.15,
           beamWidth: 28
+        },
+        {
+          tierName: 'Thần Quang Không Gian',
+          cost: 175,
+          damage: 240,
+          fireRate: 1.55,
+          range: 4.6,
+          beamWidth: 34,
+          dlc: 'mythic_arsenal'
         }
       ]
     },
@@ -498,12 +681,80 @@
           pullStrength: 58,
           slowFactor: 0.36,
           slowDuration: 3.0
+        },
+        {
+          tierName: 'Hố Đen Đế Vương',
+          cost: 195,
+          damage: 135,
+          fireRate: 0.94,
+          range: 4.05,
+          projectileSpeed: 420,
+          splash: 2.4,
+          pullStrength: 74,
+          slowFactor: 0.28,
+          slowDuration: 3.5,
+          dlc: 'mythic_arsenal'
+        }
+      ]
+    },
+    sonic: {
+      id: 'sonic',
+      name: 'Sóng Âm',
+      giftLabel: 'DLC',
+      role: 'Buff tốc/tầm trụ',
+      hotkey: '7',
+      dlc: 'mythic_arsenal',
+      accent: '#FFD166',
+      canTargetGround: false,
+      canTargetAir: false,
+      projectileType: 'aura',
+      levels: [
+        {
+          tierName: 'Loa Sóng Âm',
+          cost: 45,
+          damage: 0,
+          fireRate: 0,
+          range: 2.2,
+          auraFireRateMult: 1.2,
+          auraRangeMult: 1.1,
+          auraDmgMult: 1.0
+        },
+        {
+          tierName: 'Tháp Khuếch Đại',
+          cost: 60,
+          damage: 0,
+          fireRate: 0,
+          range: 2.6,
+          auraFireRateMult: 1.3,
+          auraRangeMult: 1.15,
+          auraDmgMult: 1.0
+        },
+        {
+          tierName: 'Đài Siêu Âm',
+          cost: 95,
+          damage: 0,
+          fireRate: 0,
+          range: 3.0,
+          auraFireRateMult: 1.42,
+          auraRangeMult: 1.2,
+          auraDmgMult: 1.12
+        },
+        {
+          tierName: 'Cộng Hưởng Thần Thoại',
+          cost: 160,
+          damage: 0,
+          fireRate: 0,
+          range: 3.4,
+          auraFireRateMult: 1.55,
+          auraRangeMult: 1.25,
+          auraDmgMult: 1.22,
+          dlc: 'mythic_arsenal'
         }
       ]
     }
   };
 
-  const TOWER_ORDER = ['rose', 'icecream', 'fireworks', 'galaxy', 'laser', 'blackhole'];
+  const TOWER_ORDER = ['rose', 'icecream', 'fireworks', 'galaxy', 'laser', 'blackhole', 'sonic'];
 
   const ENEMIES = {
     piggy: {
@@ -629,6 +880,42 @@
       livesCost: 10,
       radius: 24,
       color: '#B66DFF'
+    },
+    firedragon: {
+      id: 'firedragon',
+      name: 'Rồng Lửa Neon',
+      giftCost: '59,999 Xu',
+      role: 'Boss Bộ • Choáng trụ',
+      flying: false,
+      isBoss: true,
+      skill: 'flame_stun',
+      bannerTitle: 'RỒNG LỬA NEON XUẤT TRẬN!',
+      bannerSub: 'Kỹ năng Bão Lửa làm choáng trụ gần!',
+      hp: 2400,
+      speed: 56,
+      reward: 110,
+      score: 500,
+      livesCost: 6,
+      radius: 23,
+      color: '#FF5500'
+    },
+    icephoenix: {
+      id: 'icephoenix',
+      name: 'Phượng Hoàng Băng',
+      giftCost: '79,999 Xu',
+      role: 'Boss Bay • Giáp Băng',
+      flying: true,
+      isBoss: true,
+      skill: 'frost_shield',
+      bannerTitle: 'PHƯỢNG HOÀNG BĂNG GIÁNG LÂM!',
+      bannerSub: 'Tạo Giáp Băng & triệu hồi phi đội UFO!',
+      hp: 3800,
+      speed: 52,
+      reward: 160,
+      score: 1000,
+      livesCost: 10,
+      radius: 24,
+      color: '#5CE1E6'
     }
   };
 
@@ -640,7 +927,9 @@
     'ufo',
     'whale',
     'lion',
-    'universe'
+    'universe',
+    'firedragon',
+    'icephoenix'
   ];
 
   // 30 handcrafted waves introducing each gift unit progressively
@@ -717,7 +1006,58 @@
     }
   ];
 
-  function getHpMultiplier(waveNumber) {
+  const BOSS_RUSH_WAVES = [
+    {
+      bossBanner: 'lion',
+      groups: [{ type: 'lion', count: 1, interval: 2.0 }, { type: 'corgi', count: 8, interval: 0.55 }]
+    },
+    {
+      bossBanner: 'lion',
+      groups: [{ type: 'lion', count: 2, interval: 2.4 }, { type: 'panda', count: 6, interval: 0.8 }]
+    },
+    {
+      bossBanner: 'firedragon',
+      groups: [{ type: 'firedragon', count: 1, interval: 2.2 }, { type: 'sportscar', count: 6, interval: 0.9 }]
+    },
+    {
+      bossBanner: 'universe',
+      groups: [{ type: 'universe', count: 1, interval: 2.2 }, { type: 'ufo', count: 8, interval: 0.65 }]
+    },
+    {
+      bossBanner: 'icephoenix',
+      groups: [{ type: 'icephoenix', count: 1, interval: 2.4 }, { type: 'whale', count: 5, interval: 1.1 }]
+    },
+    {
+      bossBanner: 'firedragon',
+      groups: [{ type: 'lion', count: 2, interval: 1.9 }, { type: 'firedragon', count: 1, interval: 2.2 }]
+    },
+    {
+      bossBanner: 'universe',
+      groups: [{ type: 'firedragon', count: 1, interval: 2.0 }, { type: 'universe', count: 1, interval: 2.4 }, { type: 'ufo', count: 10, interval: 0.5 }]
+    },
+    {
+      bossBanner: 'icephoenix',
+      groups: [{ type: 'lion', count: 2, interval: 1.8 }, { type: 'icephoenix', count: 1, interval: 2.4 }, { type: 'sportscar', count: 8, interval: 0.75 }]
+    },
+    {
+      bossBanner: 'icephoenix',
+      groups: [{ type: 'firedragon', count: 2, interval: 2.2 }, { type: 'universe', count: 1, interval: 2.2 }, { type: 'icephoenix', count: 1, interval: 2.5 }]
+    },
+    {
+      bossBanner: 'icephoenix',
+      groups: [
+        { type: 'lion', count: 2, interval: 1.8 },
+        { type: 'firedragon', count: 2, interval: 2.1 },
+        { type: 'universe', count: 1, interval: 2.2 },
+        { type: 'icephoenix', count: 2, interval: 2.6 }
+      ]
+    }
+  ];
+
+  function getHpMultiplier(waveNumber, mode) {
+    if (mode === 'bossrush') {
+      return 1 + Math.max(0, waveNumber - 1) * 0.24;
+    }
     if (waveNumber <= 1) return 1;
     if (waveNumber <= 30) {
       return 1 + (waveNumber - 1) * 0.17 + Math.pow(Math.max(0, waveNumber - 8), 1.45) * 0.045;
@@ -726,23 +1066,43 @@
     return base30 * Math.pow(1.13, waveNumber - 30);
   }
 
-  function getWaveDefinition(waveNumber) {
+  function getWaveDefinition(waveNumber, mode) {
+    if (mode === 'bossrush') {
+      if (waveNumber <= BOSS_RUSH_WAVES.length) {
+        return BOSS_RUSH_WAVES[waveNumber - 1];
+      }
+      const extra = waveNumber - BOSS_RUSH_WAVES.length;
+      return {
+        bossBanner: extra % 2 === 0 ? 'icephoenix' : 'firedragon',
+        groups: [
+          { type: 'lion', count: 2 + Math.floor(extra / 2), interval: 1.7 },
+          { type: 'firedragon', count: 1 + Math.floor(extra / 2), interval: 2.0 },
+          { type: 'universe', count: 1 + Math.floor(extra / 3), interval: 2.2 },
+          { type: 'icephoenix', count: 1 + Math.floor(extra / 3), interval: 2.4 }
+        ]
+      };
+    }
     if (waveNumber <= WAVES.length) {
       return WAVES[waveNumber - 1];
     }
     // Endless procedural scaling past wave 30
     const extra = waveNumber - 30;
-    const isUniverseWave = waveNumber % 10 === 0;
-    const isLionWave = !isUniverseWave && waveNumber % 5 === 0;
+    const isIcePhoenixWave = waveNumber % 20 === 0;
+    const isUniverseWave = !isIcePhoenixWave && waveNumber % 10 === 0;
+    const isFireDragonWave = !isIcePhoenixWave && !isUniverseWave && waveNumber % 5 === 0 && (waveNumber / 5) % 2 === 1;
     const groups = [
       { type: 'corgi', count: Math.min(40, 18 + extra * 2), interval: Math.max(0.24, 0.35 - extra * 0.005) },
       { type: 'sportscar', count: Math.min(28, 12 + extra), interval: Math.max(0.55, 0.78 - extra * 0.01) },
       { type: 'ufo', count: Math.min(26, 12 + extra), interval: Math.max(0.42, 0.58 - extra * 0.008) },
       { type: 'whale', count: Math.min(20, 8 + Math.floor(extra * 0.7)), interval: Math.max(0.75, 1.0 - extra * 0.01) }
     ];
-    if (isLionWave) {
-      groups.push({ type: 'lion', count: 2 + Math.floor(extra / 10), interval: 1.8 });
-      return { bossBanner: 'lion', groups };
+    if (isIcePhoenixWave) {
+      groups.push({ type: 'icephoenix', count: 1 + Math.floor(extra / 20), interval: 2.5 });
+      return { bossBanner: 'icephoenix', groups };
+    }
+    if (isFireDragonWave) {
+      groups.push({ type: 'firedragon', count: 1 + Math.floor(extra / 15), interval: 2.2 });
+      return { bossBanner: 'firedragon', groups };
     }
     if (isUniverseWave) {
       groups.push({ type: 'universe', count: 1 + Math.floor(extra / 20), interval: 2.4 });
@@ -753,6 +1113,7 @@
 
   TFR.GRID = GRID;
   TFR.ECONOMY = ECONOMY;
+  TFR.THEMES = THEMES;
   TFR.DIFFICULTIES = DIFFICULTIES;
   TFR.DIFFICULTY_ORDER = DIFFICULTY_ORDER;
   TFR.MAPS = MAPS;
@@ -762,6 +1123,7 @@
   TFR.ENEMIES = ENEMIES;
   TFR.ENEMY_ORDER = ENEMY_ORDER;
   TFR.WAVES = WAVES;
+  TFR.BOSS_RUSH_WAVES = BOSS_RUSH_WAVES;
   TFR.getHpMultiplier = getHpMultiplier;
   TFR.getWaveDefinition = getWaveDefinition;
 })(typeof window !== 'undefined' ? window : globalThis);

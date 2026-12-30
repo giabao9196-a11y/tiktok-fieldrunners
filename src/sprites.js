@@ -144,8 +144,8 @@
     const rec = recoil || 0;
     const t = time || 0;
 
-    const padR = lvl === 1 ? 19 : lvl === 2 ? 21 : 22.5;
-    const deckR = lvl === 1 ? 15 : lvl === 2 ? 16.5 : 17.8;
+    const padR = lvl === 1 ? 19 : lvl === 2 ? 21 : lvl === 3 ? 22.5 : 23.5;
+    const deckR = lvl === 1 ? 15 : lvl === 2 ? 16.5 : lvl === 3 ? 17.8 : 18.6;
 
     // Grounded ambient occlusion shadow
     if (!isIcon) {
@@ -166,7 +166,42 @@
               ? '#00F5D4'
               : type === 'blackhole'
                 ? '#FF4DFF'
-                : '#B66DFF';
+                : type === 'sonic'
+                  ? '#FFD166'
+                  : '#B66DFF';
+
+    // Level 4 Mythic Tier radiant rainbow/diamond halo + 4 satellite beams
+    if (lvl >= 4 && !isIcon) {
+      ctx.save();
+      ctx.rotate(t * 1.4);
+      const mythicGrad = ctx.createLinearGradient(-26, -26, 26, 26);
+      mythicGrad.addColorStop(0, '#25F4EE');
+      mythicGrad.addColorStop(0.35, '#FFD166');
+      mythicGrad.addColorStop(0.7, '#FF4DFF');
+      mythicGrad.addColorStop(1, '#FE2C55');
+      ctx.strokeStyle = mythicGrad;
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.72 + Math.sin(t * 6) * 0.22;
+      drawOctagonPath(ctx, 25.5);
+      ctx.stroke();
+
+      for (let i = 0; i < 4; i++) {
+        const a = t * 1.8 + (i * Math.PI) / 2;
+        const sx = Math.cos(a) * 23;
+        const sy = Math.sin(a) * 23;
+        ctx.strokeStyle = i % 2 === 0 ? '#25F4EE' : '#FFD166';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     // Level 3 radiant neon-gold halo + orbital energy effects
     if (lvl === 3 && !isIcon) {
@@ -311,6 +346,9 @@
     } else if (type === 'blackhole') {
       ctx.rotate(-(angle || 0));
       drawBlackHoleTurret(ctx, lvl, t, angle || 0);
+    } else if (type === 'sonic') {
+      ctx.rotate(-(angle || 0));
+      drawSonicTurret(ctx, lvl, t);
     }
 
     ctx.restore();
@@ -324,8 +362,8 @@
 
   function drawLevelStars(ctx, lvl) {
     if (lvl <= 1) return;
-    const count = lvl;
-    const spacing = 7;
+    const count = Math.min(4, lvl);
+    const spacing = lvl >= 4 ? 6.2 : 7;
     const startX = -((count - 1) * spacing) / 2;
     for (let i = 0; i < count; i++) {
       const sx = startX + i * spacing;
@@ -334,7 +372,7 @@
       ctx.beginPath();
       ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#FFD166';
+      ctx.fillStyle = lvl >= 4 ? '#25F4EE' : '#FFD166';
       ctx.beginPath();
       ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
       ctx.fill();
@@ -637,9 +675,60 @@
     ctx.beginPath();
     ctx.arc(0, 0, coreR * 0.72, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = lvl === 3 ? '#ffd166' : '#FF4DFF';
+    ctx.strokeStyle = lvl === 3 ? '#ffd166' : lvl >= 4 ? '#25F4EE' : '#FF4DFF';
     ctx.lineWidth = 1.6;
     ctx.stroke();
+  }
+
+  function drawSonicTurret(ctx, lvl, t) {
+    // Pulsing concentric resonance rings (2 -> 3 -> 4)
+    const ringCount = lvl === 1 ? 2 : lvl === 2 ? 3 : 4;
+    for (let i = 0; i < ringCount; i++) {
+      const phase = ((t * 1.4) + i / ringCount) % 1;
+      const r = 6 + phase * (10 + lvl * 1.2);
+      ctx.strokeStyle = i % 2 === 0 ? '#FFD166' : '#25F4EE';
+      ctx.globalAlpha = 0.25 + (1 - phase) * 0.65;
+      ctx.lineWidth = lvl >= 4 ? 2.4 : 1.9;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Speaker dish body
+    const dishGrad = ctx.createRadialGradient(-2, -2, 1, 0, 0, 12);
+    dishGrad.addColorStop(0, '#fff3b0');
+    dishGrad.addColorStop(0.55, '#d97706');
+    dishGrad.addColorStop(1, '#3b2506');
+    ctx.fillStyle = dishGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 10.5 + (lvl - 1) * 0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = lvl >= 4 ? '#25F4EE' : '#FFD166';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Inner acoustic cone
+    ctx.fillStyle = '#182032';
+    ctx.beginPath();
+    ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Equalizer bar nodes
+    const bars = 4;
+    for (let i = 0; i < bars; i++) {
+      const a = (i * Math.PI * 2) / bars + t * 1.2;
+      ctx.fillStyle = i % 2 === 0 ? '#25F4EE' : '#FFD166';
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 12.2, Math.sin(a) * 12.2, 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Center crystal tweeter
+    ctx.fillStyle = '#25F4EE';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.8 + Math.sin(t * 8) * 0.6, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawEnemy(ctx, enemy, time, isIcon) {
@@ -702,6 +791,10 @@
       drawLion(ctx, t);
     } else if (type === 'universe') {
       drawUniverse(ctx, t);
+    } else if (type === 'firedragon') {
+      drawFireDragon(ctx, t, angle);
+    } else if (type === 'icephoenix') {
+      drawIcePhoenix(ctx, t, angle);
     }
 
     // Slow frost ring overlay
@@ -1180,6 +1273,195 @@
       ctx.arc(Math.cos(a) * 20, Math.sin(a) * 20, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  function drawFireDragon(ctx, t, angle) {
+    ctx.save();
+    ctx.rotate(angle || 0);
+
+    // Pulsing ember aura
+    ctx.strokeStyle = '#FF5500';
+    ctx.globalAlpha = 0.42 + Math.sin(t * 6) * 0.2;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Flaming wings
+    const flap = Math.sin(t * 7) * 4;
+    ctx.fillStyle = '#d62828';
+    ctx.beginPath();
+    ctx.moveTo(-4, -8);
+    ctx.lineTo(-16, -24 + flap);
+    ctx.lineTo(4, -18 + flap * 0.6);
+    ctx.lineTo(6, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-4, 8);
+    ctx.lineTo(-16, 24 - flap);
+    ctx.lineTo(4, 18 - flap * 0.6);
+    ctx.lineTo(6, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Wing fire rim
+    ctx.strokeStyle = '#FFB703';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-16, -24 + flap);
+    ctx.lineTo(4, -18 + flap * 0.6);
+    ctx.moveTo(-16, 24 - flap);
+    ctx.lineTo(4, 18 - flap * 0.6);
+    ctx.stroke();
+
+    // Dragon tail with flame tip
+    ctx.strokeStyle = '#f77f00';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-12, 0);
+    ctx.quadraticCurveTo(-20, Math.sin(t * 8) * 5, -24, Math.sin(t * 8) * 7);
+    ctx.stroke();
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath();
+    ctx.arc(-25, Math.sin(t * 8) * 7, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Scaled body & snout
+    const bodyGrad = ctx.createLinearGradient(-15, 0, 18, 0);
+    bodyGrad.addColorStop(0, '#9d0208');
+    bodyGrad.addColorStop(0.55, '#FF5500');
+    bodyGrad.addColorStop(1, '#FFD166');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.ellipse(2, 0, 16, 11.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffe066';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Golden horns
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath();
+    ctx.moveTo(4, -9);
+    ctx.lineTo(-4, -16);
+    ctx.lineTo(1, -6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(4, 9);
+    ctx.lineTo(-4, 16);
+    ctx.lineTo(1, 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing fierce eyes
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(11, -4.2, 2.5, 0, Math.PI * 2);
+    ctx.arc(11, 4.2, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffea00';
+    ctx.beginPath();
+    ctx.arc(11.6, -4.2, 1.3, 0, Math.PI * 2);
+    ctx.arc(11.6, 4.2, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawIcePhoenix(ctx, t, angle) {
+    ctx.save();
+    ctx.rotate(angle || 0);
+
+    // Aurora frost halo
+    const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 27);
+    aura.addColorStop(0, 'rgba(92, 225, 230, 0.55)');
+    aura.addColorStop(0.6, 'rgba(182, 109, 255, 0.25)');
+    aura.addColorStop(1, 'rgba(92, 225, 230, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, 27, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flowing aurora tail ribbons
+    const wave = Math.sin(t * 6) * 4;
+    ctx.strokeStyle = '#5CE1E6';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-11, -3);
+    ctx.quadraticCurveTo(-20, -6 + wave, -27, -2 - wave * 0.5);
+    ctx.moveTo(-11, 3);
+    ctx.quadraticCurveTo(-20, 6 - wave, -27, 2 + wave * 0.5);
+    ctx.stroke();
+
+    // Crystalline sweeping wings
+    const flap = Math.sin(t * 9) * 5;
+    const wingGrad = ctx.createLinearGradient(-16, -24, 12, 24);
+    wingGrad.addColorStop(0, '#caf0f8');
+    wingGrad.addColorStop(0.5, '#5CE1E6');
+    wingGrad.addColorStop(1, '#3a86ff');
+    ctx.fillStyle = wingGrad;
+    ctx.beginPath();
+    ctx.moveTo(4, -5);
+    ctx.lineTo(-10, -25 + flap);
+    ctx.lineTo(-18, -14 + flap * 0.7);
+    ctx.lineTo(-8, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(4, 5);
+    ctx.lineTo(-10, 25 - flap);
+    ctx.lineTo(-18, 14 - flap * 0.7);
+    ctx.lineTo(-8, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = '#e0fbfc';
+    ctx.strokeStyle = '#25F4EE';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(2, 0, 14.5, 9.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Beak & crest
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath();
+    ctx.moveTo(15, -3);
+    ctx.lineTo(23, 0);
+    ctx.lineTo(15, 3);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crystal crest plumes
+    ctx.fillStyle = '#5CE1E6';
+    ctx.beginPath();
+    ctx.moveTo(8, -6);
+    ctx.lineTo(0, -14);
+    ctx.lineTo(5, -4);
+    ctx.moveTo(8, 6);
+    ctx.lineTo(0, 14);
+    ctx.lineTo(5, 4);
+    ctx.fill();
+
+    // Bright icy eyes
+    ctx.fillStyle = '#0b0d14';
+    ctx.beginPath();
+    ctx.arc(10.5, -3.5, 1.9, 0, Math.PI * 2);
+    ctx.arc(10.5, 3.5, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#25F4EE';
+    ctx.beginPath();
+    ctx.arc(11, -3.5, 0.9, 0, Math.PI * 2);
+    ctx.arc(11, 3.5, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
   function drawEntityIcon(canvas, category, id, level) {
