@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d14" />
+  <title>Live Gift Field Defense — Chơi Thử Trình Duyệt (Web Demo)</title>
+  <meta name="description" content="Chơi thử miễn phí game thủ thành xếp mê cung lưới mở 18x11 ngay trên trình duyệt — 10 Wave đối đầu Boss Sư Tử!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://giabao9196-a11y.github.io/tiktok-fieldrunners/" />
+  <meta property="og:title" content="Live Gift Field Defense — Chơi Thử Ngay Trên Trình Duyệt" />
+  <meta property="og:description" content="Thủ thành xếp mê cung lưới mở kiểu cổ điển. Chơi thử 10 Wave ngay trên web, tải bản đầy đủ miễn phí trên Microsoft Store!" />
+  <meta property="og:image" content="https://giabao9196-a11y.github.io/tiktok-fieldrunners/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Live Gift Field Defense — Web Demo" />
+  <meta name="twitter:description" content="Chơi thử 10 Wave game thủ thành xếp mê cung lưới mở ngay trên trình duyệt!" />
+  <meta name="twitter:image" content="https://giabao9196-a11y.github.io/tiktok-fieldrunners/og-preview.png" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" data-map="grasslands">
+    <!-- TOP GAME HUD -->
+    <header class="top-bar">
+      <div class="hud-cluster left-cluster">
+        <div class="brand">
+          <img class="brand-emblem" src="assets/icon-192.png" alt="" width="30" height="30" />
+          <div class="brand-text">
+            <h1>Live Gift Field Defense</h1>
+            <span class="brand-tag">WEB DEMO • 10 WAVE</span>
+          </div>
+        </div>
+
+        <div class="map-switcher">
+          <select id="mapSelect" aria-label="Chọn bản đồ">
+            <option value="grasslands">Sân Cỏ Cổ Điển</option>
+            <option value="crossroads">Ngã Tư Live</option>
+            <option value="studio">Sân Khấu PK</option>
+            <option value="portal">Cổng Dịch Chuyển (DLC)</option>
+            <option value="lava">Vực Nham Thạch (DLC)</option>
+            <option value="citadel">Tứ Trụ Vây Hãm (DLC)</option>
+            <option value="colosseum">Đấu Trường Huyền Thoại (DLC)</option>
+          </select>
+          <span id="diffBadge" class="diff-badge normal" title="Độ khó hiện tại">Thường</span>
+        </div>
+
+        <div class="stats-group">
+          <div class="stat-pill coins" title="Xu Live để xây và nâng cấp trụ">
+            <span class="stat-ico coin-ico" aria-hidden="true">●</span>
+            <span class="stat-label">Xu</span>
+            <strong id="statCoins">100</strong>
+          </div>
+          <div class="stat-pill lives" title="Số Tim còn lại">
+            <span class="stat-ico heart-ico" aria-hidden="true">♥</span>
+            <span class="stat-label">Tim</span>
+            <strong id="statLives">20</strong>
+          </div>
+          <div class="stat-pill wave">
+            <span class="stat-ico wave-ico" aria-hidden="true">⚑</span>
+            <span class="stat-label">Wave</span>
+            <strong id="statWave">0 / 10</strong>
+          </div>
+          <div class="stat-pill score">
+            <span class="stat-ico score-ico" aria-hidden="true">★</span>
+            <span class="stat-label">Điểm</span>
+            <strong id="statScore">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-cluster controls-group">
+        <button id="btnWave" class="btn btn-go" type="button">Gọi Wave 1 ▶</button>
+        <button id="btnSpeed" class="btn btn-steel" type="button" title="Đổi tốc độ">1x</button>
+        <button id="btnPause" class="btn btn-steel" type="button" title="Phím Space">Tạm dừng</button>
+        <button id="btnMute" class="btn btn-steel" type="button" title="Bật/tắt âm thanh">Âm thanh</button>
+        <button id="btnSkins" class="btn btn-cyan" type="button" title="Đổi ảnh nhân vật & trụ">Ảnh</button>
+        <button id="btnEditor" class="btn btn-steel" type="button" title="Tự vẽ bản đồ & chia sẻ mã (DLC)">Editor</button>
+        <button id="btnDlc" class="btn btn-go" type="button" title="Gói mở rộng Cyber Expansion Pack">DLC</button>
+        <button id="btnScores" class="btn btn-steel" type="button" title="Kỷ lục & Lịch sử đấu">Xếp hạng</button>
+        <button id="btnSettings" class="btn btn-steel" type="button" title="Âm lượng & tuỳ chọn">Cài đặt</button>
+        <button id="btnRestart" class="btn btn-ruby-outline" type="button">Chơi lại</button>
+      </div>
+    </header>
+
+    <!-- CENTER BATTLEFIELD ARENA -->
+    <main class="stage-area">
+      <div class="stage-frame">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Toast feedback -->
+        <div id="toastBanner" class="toast-banner hidden" role="status"></div>
+
+        <!-- Live Boss Gift Banner -->
+        <div id="giftBanner" class="gift-banner hidden">
+          <canvas id="giftBannerIcon" width="46" height="46"></canvas>
+          <div class="gift-banner-text">
+            <div id="giftBannerTitle" class="gift-banner-title">SƯ TỬ ĐÃ XUẤT HIỆN!</div>
+            <div id="giftBannerSub" class="gift-banner-sub">Quà khủng 29,999 Xu</div>
+          </div>
+        </div>
+
+        <!-- Start / Title Screen Overlay -->
+        <div id="startOverlay" class="overlay">
+          <div class="overlay-card start-card">
+            <div class="title-hero">
+              <img src="assets/icon-192.png" alt="Live Gift Field Defense" class="title-emblem" width="54" height="54" />
+              <div class="title-hero-text">
+                <div class="overlay-badge">BẢN CHƠI THỬ TRÌNH DUYỆT • 10 WAVE</div>
+                <h2>Bảo vệ Phòng Live của Bạn!</h2>
+              </div>
+            </div>
+            <p class="overlay-desc">
+              Đặt trụ quà Live lên chiến trường để <strong>tự xếp mê cung</strong> kéo dài đường đi của Heo Hồng,
+              Chó Corgi, Gấu Trúc, Siêu Xe và Boss Sư Tử. Quân bay (UFO, Cá Voi, Vũ Trụ Neon) bay thẳng xuyên mê cung!
+            </p>
+
+            <div class="start-section-label">Chọn Chiến Trường</div>
+            <div id="startMapCards" class="map-cards four-col">
+              <button type="button" class="map-card active" data-map="grasslands">
+                <img src="assets/maps/grasslands.jpg" alt="Sân Cỏ Cổ Điển" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Sân Cỏ Cổ Điển</div>
+                  <div class="map-card-sub">1 làn • Tự do xếp mê cung</div>
+                </div>
+              </button>
+              <button type="button" class="map-card dlc-locked" data-map="crossroads">
+                <span class="dlc-tag">FULL</span>
+                <img src="assets/maps/crossroads.jpg" alt="Ngã Tư Live" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Ngã Tư Live</div>
+                  <div class="map-card-sub">2 làn giao nhau • Sa mạc</div>
+                </div>
+              </button>
+              <button type="button" class="map-card dlc-locked" data-map="studio">
+                <span class="dlc-tag">FULL</span>
+                <img src="assets/maps/studio.jpg" alt="Sân Khấu PK" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Sân Khấu PK</div>
+                  <div class="map-card-sub">2 làn song song • Tường PK</div>
+                </div>
+              </button>
+              <button type="button" class="map-card dlc-locked" data-map="portal">
+                <span class="dlc-tag">DLC</span>
+                <img src="assets/maps/portal.jpg" alt="Cổng Dịch Chuyển" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Cổng Dịch Chuyển</div>
+                  <div class="map-card-sub">2 cặp cổng A/B liên hoàn</div>
+                </div>
+              </button>
+              <button type="button" class="map-card dlc-locked" data-map="lava">
+                <span class="dlc-tag">DLC</span>
+                <img src="assets/maps/lava.jpg" alt="Vực Nham Thạch" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Vực Nham Thạch</div>
+                  <div class="map-card-sub">6 Ô Tăng Lực +30% DMG</div>
+                </div>
+              </button>
+              <button type="button" class="map-card dlc-locked" data-map="citadel">
+                <span class="dlc-tag">DLC</span>
+                <img src="assets/maps/citadel.jpg" alt="Tứ Trụ Vây Hãm" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Tứ Trụ Vây Hãm</div>
+                  <div class="map-card-sub">4 cổng vây tâm • +20%</div>
+                </div>
+              </button>
+              <button type="button" class="map-card dlc-locked" data-map="colosseum">
+                <span class="dlc-tag">DLC</span>
+                <img src="assets/maps/colosseum.jpg" alt="Đấu Trường Huyền Thoại" class="map-thumb" />
+                <div class="map-card-meta">
+                  <div class="map-card-title">Đấu Trường Huyền Thoại</div>
+                  <div class="map-card-sub">2 làn hội tụ • Boss Arena</div>
+                </div>
+              </button>
+            </div>
+
+            <div class="start-controls-row">
+              <div class="start-control-col">
+                <div class="start-section-label">Chế Độ Chơi</div>
+                <div id="startModeCards" class="mode-pills">
+                  <button type="button" class="diff-pill active" data-mode="campaign">
+                    <strong>Chiến Dịch</strong>
+                    <span>30 Wave • Cốt truyện</span>
+                  </button>
+                  <button type="button" class="diff-pill dlc-locked" data-mode="bossrush">
+                    <strong>Boss Rush <em class="inline-dlc">DLC</em></strong>
+                    <span>10 Wave toàn Boss</span>
+                  </button>
+                </div>
+              </div>
+              <div class="start-control-col">
+                <div class="start-section-label">Chọn Độ Khó</div>
+                <div id="startDiffCards" class="diff-pills">
+                  <button type="button" class="diff-pill" data-diff="easy">
+                    <strong>Dễ</strong>
+                    <span>130 Xu • 25 Tim</span>
+                  </button>
+                  <button type="button" class="diff-pill active" data-diff="normal">
+                    <strong>Thường</strong>
+                    <span>100 Xu • 20 Tim</span>
+                  </button>
+                  <button type="button" class="diff-pill" data-diff="hard">
+                    <strong>Khó</strong>
+                    <span>85 Xu • 12 Tim • x1.5</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tips-row">
+              <span>Phím <b>1–7</b>: Chọn trụ</span>
+              <span>Phím <b>U</b>: Nâng cấp</span>
+              <span>Phím <b>S</b>: Bán trụ</span>
+              <span>Phím <b>Space</b>: Tạm dừng</span>
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button id="btnStartPlay" type="button" class="btn btn-go btn-lg">CHƠI NGAY ▶</button>
+              <a id="btnStartStore" href="https://apps.microsoft.com/detail/9N7KKZVQ5J6L" target="_blank" rel="noopener noreferrer" class="btn btn-cyan btn-lg" style="text-decoration:none;">Tải Bản Full (Store) ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story Briefing Cutscene Overlay -->
+        <div id="storyOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Cốt truyện màn chơi">
+          <div class="overlay-card story-card">
+            <div class="story-header">
+              <div class="story-title-wrap">
+                <span id="storyChapterBadge" class="overlay-badge">CHƯƠNG 1</span>
+                <h2 id="storyChapterTitle">Cơn Bão Phiên Live Đầu Tiên</h2>
+              </div>
+              <div class="story-header-right">
+                <div id="storyDots" class="story-dots" aria-hidden="true"></div>
+                <button id="btnStorySkip" type="button" class="btn btn-steel btn-sm">Bỏ qua ⏭</button>
+              </div>
+            </div>
+
+            <div class="story-body">
+              <div id="storyPortraitFrame" class="story-portrait-frame ally">
+                <canvas id="storyPortraitCanvas" width="96" height="96" aria-label="Chân dung nhân vật"></canvas>
+              </div>
+              <div class="story-dialogue-box">
+                <div class="story-speaker-row">
+                  <strong id="storySpeaker">Trợ Lý Hoa Hồng</strong>
+                  <span id="storyRole" class="story-role-pill">Đơn vị Tiên phong</span>
+                </div>
+                <p id="storyText" class="story-text"></p>
+                <div id="storyMission" class="story-mission hidden"></div>
+              </div>
+            </div>
+
+            <div class="story-footer">
+              <span class="story-hint">Enter / Space: Tiếp tục • Esc: Bỏ qua</span>
+              <div class="story-actions">
+                <button id="btnStoryPrev" type="button" class="btn btn-steel btn-sm">◀ Trước</button>
+                <button id="btnStoryNext" type="button" class="btn btn-go">Tiếp tục ▶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Victory / Game Over Overlay -->
+        <div id="endOverlay" class="overlay hidden">
+          <div class="overlay-card end-card">
+            <h2 id="endTitle" class="end-title">CHIẾN THẮNG!</h2>
+            <p id="endSubtitle" class="overlay-desc"></p>
+            <div id="endStats" class="end-stats"></div>
+            <div class="end-actions">
+              <a id="btnDemoEndStore" href="https://apps.microsoft.com/detail/9N7KKZVQ5J6L" target="_blank" rel="noopener noreferrer" class="btn btn-cyan hidden" style="text-decoration:none;">Tải Bản Full Miễn Phí (Store) ↗</a>
+              <button id="btnContinueEndless" type="button" class="btn btn-cyan hidden">
+                Chơi tiếp (Vô tận)
+              </button>
+              <button id="btnEndScores" type="button" class="btn btn-steel">Xem Xếp hạng</button>
+              <button id="btnPlayAgain" type="button" class="btn btn-go">Chơi lại</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM TACTICAL GAME DOCK -->
+    <footer class="bottom-hud">
+      <section class="hud-panel build-panel">
+        <div class="panel-heading">Kho Trụ Quà Live <small>(Phím 1–7 • 5–7 DLC)</small></div>
+        <div id="towerCards" class="tower-cards seven-col"></div>
+      </section>
+
+      <section class="hud-panel inspector-panel">
+        <div class="panel-heading inspector-heading-row">
+          <span>Chỉ Huy Trụ</span>
+          <button id="btnBlueprints" type="button" class="btn btn-steel btn-xxs" title="Lưu & Nạp sơ đồ mê cung (Supporter Bundle)">Sơ đồ</button>
+        </div>
+        <div id="inspectorEmpty" class="inspector-empty">
+          Click trụ trên sân để đổi mục tiêu, nâng cấp hoặc bán (+70% Xu). Chuột phải / Esc để huỷ.
+        </div>
+        <div id="inspectorBody" class="inspector-body hidden">
+          <div class="inspector-left">
+            <canvas id="inspectorIcon" width="38" height="38"></canvas>
+            <div class="inspector-info-col">
+              <div class="inspector-title-row">
+                <div id="inspectorName" class="inspector-name"></div>
+                <div id="inspectorStars" class="inspector-stars"></div>
+              </div>
+              <div id="inspectorStats" class="inspector-stats"></div>
+            </div>
+          </div>
+          <div class="inspector-actions">
+            <button id="btnTargetMode" type="button" class="btn btn-steel btn-xs">Mục tiêu: Gần đích</button>
+            <button id="btnUpgrade" type="button" class="btn btn-go btn-xs">Nâng cấp</button>
+            <button id="btnSell" type="button" class="btn btn-ruby-outline btn-xs">Bán</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="hud-panel wave-panel">
+        <div id="wavePreviewTitle" class="panel-heading">Sắp tới: Wave 1</div>
+        <div id="wavePreviewList" class="wave-preview-list"></div>
+      </section>
+    </footer>
+  </div>
+
+  <!-- CUSTOM SKIN MODAL -->
+  <div id="skinModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Tuỳ chỉnh hình ảnh nhân vật">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Tuỳ chỉnh Ảnh Nhân vật &amp; Trụ</h3>
+          <p>Tải ảnh PNG/JPG của bạn lên — game tự động lưu lại cho các lần chơi sau.</p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnResetSkins" type="button" class="btn btn-ruby-outline btn-sm">Khôi phục mặc định</button>
+          <button id="btnCloseSkins" type="button" class="btn btn-steel btn-sm">Đóng</button>
+        </div>
+      </div>
+      <div id="skinGrid" class="skin-grid"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Cài đặt game">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h3>Cài đặt Hệ thống</h3>
+          <p>Điều chỉnh âm thanh và trải nghiệm điều khiển trận đấu.</p>
+        </div>
+        <button id="btnCloseSettings" type="button" class="btn btn-steel btn-sm">Đóng</button>
+      </div>
+      <div class="settings-list">
+        <label class="setting-row">
+          <div>
+            <strong>Nhạc nền Synth Live (BGM)</strong>
+            <small>Âm nhạc nền nhịp điệu trong khi chơi</small>
+          </div>
+          <div class="setting-range">
+            <input id="rngBgm" type="range" min="0" max="100" value="40" />
+            <span id="valBgm">40%</span>
+          </div>
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>Hiệu ứng âm thanh (SFX)</strong>
+            <small>Tiếng bắn trụ, nổ pháo hoa, sét Ngân Hà, Boss</small>
+          </div>
+          <div class="setting-range">
+            <input id="rngSfx" type="range" min="0" max="100" value="75" />
+            <span id="valSfx">75%</span>
+          </div>
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>Tự động gọi Wave tiếp theo</strong>
+            <small>Tự động đếm ngược 2.5 giây sau khi dọn sạch wave</small>
+          </div>
+          <input id="chkAutoWave" type="checkbox" class="toggle-switch" />
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>Hiện đường lưới sân đấu</strong>
+            <small>Hiển thị kẻ ô chiến thuật mờ trên bản đồ</small>
+          </div>
+          <input id="chkShowGrid" type="checkbox" class="toggle-switch" checked />
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>Hiệu ứng rung màn hình</strong>
+            <small>Rung nhẹ khi pháo hoa nổ lớn hoặc Boss xuất hiện</small>
+          </div>
+          <input id="chkScreenShake" type="checkbox" class="toggle-switch" checked />
+        </label>
+        <div class="setting-row">
+          <div>
+            <strong>Giao diện &amp; Nhạc nền (Theme)</strong>
+            <small>Đổi phong cách HUD và giai điệu nhạc nền (3 theme DLC)</small>
+          </div>
+          <select id="selTheme" class="setting-select" aria-label="Chọn giao diện và nhạc nền">
+            <option value="default">Mặc định (Live Neon)</option>
+            <option value="cyberpunk">Cyberpunk Neon (DLC)</option>
+            <option value="imperial">Hoàng Kim Đế Vương (DLC)</option>
+            <option value="retro8bit">Retro 8-Bit Pixel (DLC)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong>Hiện cốt truyện trước màn chơi</strong>
+            <small>Mở đoạn hội thoại giới thiệu nhiệm vụ khi vào bản đồ mới</small>
+          </div>
+          <div class="setting-story-controls">
+            <button id="btnReplayStory" type="button" class="btn btn-cyan btn-xs">Xem lại</button>
+            <input id="chkShowStory" type="checkbox" class="toggle-switch" checked />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCORES / LEADERBOARD MODAL -->
+  <div id="scoresModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Xếp hạng và lịch sử đấu">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Kỷ lục Cá nhân &amp; Lịch sử Trận đấu</h3>
+          <p>Điểm cao nhất theo từng bản đồ và độ khó được lưu tự động trên máy.</p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnClearScores" type="button" class="btn btn-ruby-outline btn-sm">Xoá lịch sử</button>
+          <button id="btnCloseScores" type="button" class="btn btn-steel btn-sm">Đóng</button>
+        </div>
+      </div>
+      <div class="scores-section-title">Kỷ lục theo Bản đồ</div>
+      <div id="scoresBestGrid" class="scores-best-grid"></div>
+      <div class="scores-section-title">Các trận gần đây</div>
+      <div id="scoresHistoryList" class="scores-history-list"></div>
+    </div>
+  </div>
+
+  <!-- DLC STORE MODAL (4 PACKS) -->
+  <div id="dlcModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Cửa hàng gói mở rộng DLC">
+    <div class="modal-card dlc-store-card">
+      <div class="modal-header">
+        <div>
+          <h3>Cửa hàng DLC — Live Gift Field Defense <span id="dlcStatusBadge" class="dlc-badge locked">0 / 4 Gói</span></h3>
+          <p id="dlcStatusMsg">Chọn gói mở rộng rời hoặc Complete Supporter Bundle để mở khóa vĩnh viễn toàn bộ.</p>
+        </div>
+        <button id="btnCloseDlc" type="button" class="btn btn-steel btn-sm">Đóng</button>
+      </div>
+      <div id="dlcGrid" class="dlc-grid"></div>
+      <div class="dlc-actions">
+        <button id="btnPreviewDlc" type="button" class="btn btn-cyan btn-sm">Chơi Thử Tất Cả (Dev Preview)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLUEPRINT MODAL -->
+  <div id="blueprintModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Sơ đồ mê cung">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h3>Sơ Đồ Mê Cung (Blueprints)</h3>
+          <p>Lưu vị trí các trụ hiện tại và nạp nhanh ở trận mới (theo số Xu đang có).</p>
+        </div>
+        <button id="btnCloseBlueprint" type="button" class="btn btn-steel btn-sm">Đóng</button>
+      </div>
+      <div class="blueprint-save-row">
+        <input id="bpNameInput" type="text" class="ed-input blueprint-name-input" placeholder="Tên sơ đồ (vd: Mê cung ziczac)" maxlength="32" />
+        <button id="btnSaveBlueprint" type="button" class="btn btn-go btn-sm">Lưu sơ đồ hiện tại</button>
+      </div>
+      <div id="blueprintList" class="blueprint-list"></div>
+    </div>
+  </div>
+
+  <!-- MAP EDITOR MODAL -->
+  <div id="editorModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Map Editor">
+    <div class="modal-card editor-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Map Editor (18×11) — Tự Vẽ &amp; Chia Sẻ Mã Bản Đồ</h3>
+          <p>Click / kéo chuột lên lưới để vẽ bản đồ rồi xuất mã <code>LGFD1:</code> gửi bạn bè.</p>
+        </div>
+        <button id="btnCloseEditor" type="button" class="btn btn-steel btn-sm">Đóng</button>
+      </div>
+      <div class="editor-toolbar">
+        <button type="button" class="btn btn-steel btn-xs ed-tool active" data-tool="wall">Tường</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="buff">Ô +30%</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="spawn">IN</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="exit">OUT</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="portalIn">Cổng A▶</button>
+        <button type="button" class="btn btn-steel btn-xs ed-tool" data-tool="portalOut">Cổng ▶A</button>
+        <button type="button" class="btn btn-ruby-outline btn-xs ed-tool" data-tool="erase">Xoá</button>
+        <input id="edMapName" type="text" class="ed-input" value="Bản đồ của tôi" maxlength="40" aria-label="Tên bản đồ" />
+        <label class="ed-num">Xu <input id="edStartCoins" type="number" min="50" max="500" value="120" /></label>
+        <label class="ed-num">Tim <input id="edStartLives" type="number" min="5" max="50" value="20" /></label>
+      </div>
+      <div id="editorGrid" class="editor-grid"></div>
+      <div class="editor-share-row">
+        <input id="edShareCode" type="text" class="ed-code-input" placeholder="Dán mã chia sẻ LGFD1:... vào đây để nhập" />
+        <button id="btnEdExport" type="button" class="btn btn-cyan btn-xs">Xuất mã</button>
+        <button id="btnEdImport" type="button" class="btn btn-steel btn-xs">Nhập mã</button>
+        <button id="btnEdSave" type="button" class="btn btn-steel btn-xs">Lưu</button>
+        <button id="btnEdClear" type="button" class="btn btn-ruby-outline btn-xs">Làm mới</button>
+        <button id="btnEdPlay" type="button" class="btn btn-go btn-xs">Chơi thử ▶</button>
+      </div>
+      <div id="edStatusMsg" class="ed-status"></div>
+    </div>
+  </div>
+
+  
+  <!-- WEB DEMO FULL VERSION MODAL -->
+  <div id="demoStoreModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Tải bản đầy đủ miễn phí">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h3>Mở Khóa Bản Đầy Đủ (Miễn Phí) <span class="dlc-badge owned">WINDOWS</span></h3>
+          <p id="demoModalMsg">Nội dung này nằm trong bản đầy đủ miễn phí trên Microsoft Store.</p>
+        </div>
+        <button id="btnCloseDemoModal" type="button" class="btn btn-steel btn-sm">Đóng</button>
+      </div>
+      <ul class="dlc-list">
+        <li><b>Đủ 3 bản đồ gốc miễn phí:</b> Sân Cỏ Cổ Điển, Ngã Tư Live &amp; Sân Khấu PK</li>
+        <li><b>30 Wave đầy đủ + Chế độ Vô Tận:</b> Đấu Boss Sư Tử &amp; Mega Boss Vũ Trụ Neon</li>
+        <li><b>Toàn bộ 3 chương cốt truyện</b> kèm âm thanh &amp; hiệu ứng đầy đủ</li>
+        <li><b>Tùy chỉnh ảnh (Custom Skins)</b> lưu thẳng trên máy, chạy offline cực nhẹ</li>
+        <li><b>Không quảng cáo rác, không thu thập dữ liệu cá nhân</b></li>
+      </ul>
+      <div class="dlc-actions">
+        <a href="https://apps.microsoft.com/detail/9N7KKZVQ5J6L" target="_blank" rel="noopener noreferrer" class="btn btn-go" style="text-decoration:none;">Tải Miễn Phí trên Microsoft Store ↗</a>
+        <button id="btnContinueDemo" type="button" class="btn btn-steel">Chơi tiếp Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.TFR_DEMO_MODE = true;
+    window.TFR_STORE_URL = 'https://apps.microsoft.com/detail/9N7KKZVQ5J6L';
+    window.addEventListener('DOMContentLoaded', function () {
+      var m = document.getElementById('demoStoreModal');
+      var closeBtn = document.getElementById('btnCloseDemoModal');
+      var contBtn = document.getElementById('btnContinueDemo');
+      function hide() { if (m) m.classList.add('hidden'); }
+      if (closeBtn) closeBtn.addEventListener('click', hide);
+      if (contBtn) contBtn.addEventListener('click', hide);
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && m && !m.classList.contains('hidden')) hide();
+      });
+    });
+  </script>
+  <script src="src/config.js"></script>
+  <script src="src/dlc.js"></script>
+  <script src="src/story.js"></script>
+  <script src="src/storage.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/pathfinding.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/editor.js"></script>
+  <script src="src/game.js"></script>
+  
+</body>
+</html>

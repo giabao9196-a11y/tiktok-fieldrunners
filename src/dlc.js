@@ -122,6 +122,7 @@
 
   function isUnlocked(dlcId) {
     if (!dlcId) return true;
+    if (global.TFR_DEMO_MODE) return false;
     if (isOwnedFromStore(dlcId)) return true;
     // Allow dev/web preview toggle only when NOT running inside a signed Microsoft Store MSIX package
     if (!state.packaged && state.previewUnlocked) return true;
@@ -172,7 +173,7 @@
   }
 
   function setPreviewUnlocked(flag) {
-    if (state.packaged) return false;
+    if (state.packaged || global.TFR_DEMO_MODE) return false;
     state.previewUnlocked = !!flag;
     writeJson(PREVIEW_KEY, state.previewUnlocked);
     return state.previewUnlocked;

@@ -7,6 +7,8 @@
   const Sprites = TFR.Sprites;
   const Audio = TFR.audio;
   const Storage = TFR.Storage;
+  const IS_DEMO = !!global.TFR_DEMO_MODE;
+  const STORE_URL = global.TFR_STORE_URL || 'https://apps.microsoft.com/detail/9N7KKZVQ5J6L';
 
   const TARGET_MODES = ['closest', 'strongest', 'weakest'];
   const TARGET_MODE_LABELS = {
@@ -53,10 +55,10 @@
         mapId: 'grasslands'
       };
 
-      this.mapId = MAPS[this.settings.mapId] ? this.settings.mapId : 'grasslands';
+      this.mapId = IS_DEMO ? 'grasslands' : (MAPS[this.settings.mapId] ? this.settings.mapId : 'grasslands');
       this.difficulty = DIFFICULTIES[this.settings.difficulty] ? this.settings.difficulty : 'normal';
       this.gameMode = 'campaign'; // 'campaign' | 'bossrush'
-      this.theme = THEMES && THEMES[this.settings.theme] ? this.settings.theme : 'default';
+      this.theme = IS_DEMO ? 'default' : (THEMES && THEMES[this.settings.theme] ? this.settings.theme : 'default');
       this.map = MAPS[this.mapId];
 
       this.mapImages = {};
@@ -639,6 +641,7 @@
     }
 
     getMaxWave() {
+      if (IS_DEMO) return 10;
       return this.gameMode === 'bossrush' ? ECONOMY.BOSS_RUSH_MAX_WAVE : ECONOMY.MAX_WAVE;
     }
 
@@ -678,6 +681,15 @@
     }
 
     openDlcModal(noticeMsg, focusDlcId) {
+      if (IS_DEMO) {
+        const demoModal = document.getElementById('demoStoreModal');
+        if (demoModal) {
+          const msgEl = document.getElementById('demoModalMsg');
+          if (msgEl && noticeMsg) msgEl.textContent = noticeMsg;
+          demoModal.classList.remove('hidden');
+        }
+        return;
+      }
       if (!this.dom.dlcModal || !TFR.DLC) return;
       const st = TFR.DLC.getState();
       const order = TFR.DLC.ORDER || Object.keys(TFR.DLC.CATALOG);
@@ -793,7 +805,7 @@
         this.dom.startMapCards.querySelectorAll('.map-card').forEach((card) => {
           const mid = card.getAttribute('data-map');
           const m = MAPS[mid];
-          const locked = !!(m && m.dlc && !this.isDlcUnlocked(m.dlc));
+          const locked = IS_DEMO ? mid !== 'grasslands' : !!(m && m.dlc && !this.isDlcUnlocked(m.dlc));
           card.classList.toggle('dlc-locked', locked);
         });
       }
@@ -811,7 +823,13 @@
         });
       }
       if (this.dom.btnDlc) {
-        this.dom.btnDlc.textContent = unlockedCount === order.length ? 'DLC ✓' : unlockedCount > 0 ? `DLC (${unlockedCount}/4)` : 'DLC';
+        this.dom.btnDlc.textContent = IS_DEMO
+          ? 'Tải Full ↗'
+          : unlockedCount === order.length
+            ? 'DLC ✓'
+            : unlockedCount > 0
+              ? `DLC (${unlockedCount}/4)`
+              : 'DLC';
       }
       if (!this.isDlcUnlocked('supporter_bundle') && this.speedMultiplier > 3) {
         this.speedMultiplier = 1;
@@ -952,6 +970,11 @@
         return;
       }
       if (!MAPS[mapId]) return;
+      if (IS_DEMO && mapId !== 'grasslands') {
+        this.syncStartSelectionUI();
+        this.openDlcModal(`Bản đồ "${MAPS[mapId].name}" có trong bản đầy đủ miễn phí trên Microsoft Store!`);
+        return;
+      }
       if (MAPS[mapId].dlc && !this.isDlcUnlocked(MAPS[mapId].dlc)) {
         const dlcId = MAPS[mapId].dlc;
         const dlcInfo = TFR.DLC && TFR.DLC.CATALOG[dlcId];
@@ -2422,12 +2445,19 @@
       }
 
       const storyChapter = STORY && STORY[this.mapId];
-      this.dom.endTitle.textContent = isVictory ? 'CHIẾN THẮNG RỰC RỠ!' : 'LIVE ĐÃ KẾT THÚC!';
-      this.dom.endTitle.className = isVictory ? 'end-title victory' : 'end-title gameover';
-      this.dom.endSubtitle.textContent = isVictory
-        ? `Bạn đã phòng thủ thành công qua ${this.getMaxWave()} Wave (${this.gameMode === 'bossrush' ? 'Boss Rush' : diff.name})!` +
-          (storyChapter && storyChapter.victoryQuote ? ' ' + storyChapter.victoryQuote : '')
-        : `Phòng tuyến thất thủ tại Wave ${this.waveNumber} (${diff.name}). Thử lại chiến thuật mới nhé!`;
+      if (IS_DEMO && isVictory) {
+        this.dom.endTitle.textContent = 'PHÁ ĐẢO BẢN CHƠI THỬ!';
+        this.dom.endTitle.className = 'end-title victory';
+        this.dom.endSubtitle.textContent =
+          `Bạn đã hạ gục Boss Sư Tử và vượt qua 10 Wave bản Demo (${diff.name})! Tải bản đầy đủ MIỄN PHÍ trên Microsoft Store để chơi tiếp 30 Wave + Vô Tận, 3 bản đồ và Custom Skins!`;
+      } else {
+        this.dom.endTitle.textContent = isVictory ? 'CHIẾN THẮNG RỰC RỠ!' : 'LIVE ĐÃ KẾT THÚC!';
+        this.dom.endTitle.className = isVictory ? 'end-title victory' : 'end-title gameover';
+        this.dom.endSubtitle.textContent = isVictory
+          ? `Bạn đã phòng thủ thành công qua ${this.getMaxWave()} Wave (${this.gameMode === 'bossrush' ? 'Boss Rush' : diff.name})!` +
+            (storyChapter && storyChapter.victoryQuote ? ' ' + storyChapter.victoryQuote : '')
+          : `Phòng tuyến thất thủ tại Wave ${this.waveNumber} (${diff.name}). Thử lại chiến thuật mới nhé!`;
+      }
 
       this.dom.endStats.innerHTML = `
         <div class="end-stat"><span>Wave đạt được</span><strong>${this.waveNumber}</strong></div>
@@ -2436,7 +2466,12 @@
         <div class="end-stat"><span>Bản đồ • Độ khó</span><strong>${this.map.name} • ${diff.name}</strong></div>
       `;
 
-      this.dom.btnContinueEndless.classList.toggle('hidden', !isVictory);
+      this.dom.btnContinueEndless.classList.toggle('hidden', IS_DEMO || !isVictory);
+      const demoEndBtn = document.getElementById('btnDemoEndStore');
+      if (demoEndBtn) {
+        demoEndBtn.href = STORE_URL;
+        demoEndBtn.classList.toggle('hidden', !(IS_DEMO && isVictory));
+      }
       this.dom.endOverlay.classList.remove('hidden');
       this.updateUI();
     }

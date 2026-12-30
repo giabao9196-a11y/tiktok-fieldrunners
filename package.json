@@ -9,7 +9,8 @@
     "start": "electron .",
     "build:win": "electron-builder --win portable --x64",
     "build:nsis": "electron-builder --win nsis --x64",
-    "build:appx": "electron-builder --win appx --x64"
+    "build:appx": "electron-builder --win appx --x64",
+    "build:demo": "node scripts/build-demo.js"
   },
   "build": {
     "appId": "com.giabao.livegiftdefense",
